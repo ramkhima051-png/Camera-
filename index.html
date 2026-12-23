@@ -2,477 +2,2789 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Auto-Clean Camera</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06090f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>CleanCam Pro v3</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230ea5e9'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%2306090f'/%3E%3Ccircle cx='32' cy='34' r='8' fill='%2338bdf8'/%3E%3Crect x='22' y='13' width='20' height='6' rx='3' fill='%23f8fafc'/%3E%3C/svg%3E" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: #0b1120;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px;
+    :root {
+      --bg: #06090f;
+      --surface: #0f172a;
+      --surface2: #1e293b;
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #16a34a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
-    header {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
       width: 100%;
-      max-width: 480px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 4px 12px;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      overscroll-behavior: none;
+      user-select: none;
     }
-    header h1 { font-size: 1.1rem; font-weight: 700; color: #38bdf8; }
-    .badge {
-      font-size: 0.75rem;
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 4px 10px;
-      border-radius: 999px;
-      color: #94a3b8;
-    }
-    .viewer {
+    .app {
       position: relative;
       width: 100%;
-      max-width: 480px;
-      aspect-ratio: 3 / 4;
-      background: #020617;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid #1e293b;
+      height: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Header */
+    .topbar {
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      background: rgba(6, 9, 15, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      z-index: 25;
+      gap: 4px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      flex-shrink: 0;
+    }
+    .apk-tag {
+      font-size: 0.58rem;
+      background: rgba(22, 163, 74, 0.25);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 6px;
+      padding: 1px 4px;
+      font-weight: 700;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-actions::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      background: rgba(30, 41, 59, 0.88);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-btn.active { background: rgba(2, 132, 199, 0.35); border-color: var(--accent); color: #bae6fd; }
+    .pill-btn.warn { background: rgba(245, 158, 11, 0.28); border-color: var(--warn); color: #fde68a; }
+    .pill-btn.good { background: rgba(22, 163, 74, 0.28); border-color: #22c55e; color: #bbf7d0; }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: #020408;
+      overflow: hidden;
+      touch-action: none;
     }
-    video, canvas {
+    .view-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #000;
+    }
+    video {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transform-origin: center center;
       display: block;
     }
-    #previewCanvas { display: none; object-fit: contain; background: #000; }
-    .status-toast {
+    .grid-overlay {
       position: absolute;
-      bottom: 12px;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 4;
+    }
+    .grid-overlay.show { display: block; }
+    .grid-overlay::before, .grid-overlay::after { content: ""; position: absolute; }
+    .grid-overlay::before {
+      top: 33.33%; bottom: 33.33%; left: 0; right: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .grid-overlay::after {
+      left: 33.33%; right: 33.33%; top: 0; bottom: 0;
+      border-left: 1px solid rgba(255, 255, 255, 0.28);
+      border-right: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    /* Live Horizon Level Bar (#44) */
+    .level-bar {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 120px;
+      height: 2px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .level-bar.show { display: block; }
+    .level-line {
+      width: 100%;
+      height: 2px;
+      background: #facc15;
+      transform-origin: center center;
+      box-shadow: 0 0 8px rgba(0,0,0,0.8);
+      transition: background 0.12s;
+    }
+    .level-line.balanced { background: #22c55e; height: 3px; }
+
+    /* ID Card Guide Overlay (#38) */
+    .id-guide {
+      position: absolute;
+      width: 82%;
+      max-width: 340px;
+      aspect-ratio: 1.586 / 1;
+      border: 2px dashed rgba(56, 189, 248, 0.9);
+      border-radius: 12px;
+      pointer-events: none;
+      display: none;
+      z-index: 5;
+      box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35);
+    }
+    .id-guide.show { display: block; }
+    .id-guide-label {
+      position: absolute;
+      top: -28px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.88);
-      color: #4ade80;
-      padding: 7px 14px;
+      background: rgba(2, 132, 199, 0.92);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      display: none;
       white-space: nowrap;
-      z-index: 10;
     }
-    .fallback-msg {
-      text-align: center;
-      padding: 20px;
-      color: #94a3b8;
-      font-size: 0.9rem;
+
+    .focus-ring {
+      position: absolute;
+      width: 62px;
+      height: 62px;
+      border: 2px solid #facc15;
+      border-radius: 10px;
+      transform: translate(-50%, -50%) scale(1.15);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 6;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .focus-ring.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: opacity 0.1s;
+    }
+    .flash-overlay.show { opacity: 0.96; }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
       display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 4px 28px rgba(0,0,0,0.85);
+      background: rgba(0,0,0,0.28);
+      z-index: 14;
     }
-    .controls {
-      width: 100%;
-      max-width: 480px;
-      margin-top: 14px;
+    .countdown-overlay.show { display: flex; }
+
+    /* Live Floating Tools (Voice, QR, Zoom) */
+    .live-float-top {
+      position: absolute;
+      top: 10px;
+      right: 10px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 6px;
+      z-index: 11;
     }
-    .modes {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .zoom-wrap {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(6, 9, 15, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 4px 8px;
+      border-radius: 999px;
+      z-index: 11;
     }
-    .mode-btn {
-      background: #1e293b;
+    .zoom-pill {
+      background: transparent;
       color: #cbd5e1;
-      border: 1px solid #334155;
-      padding: 9px 6px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 999px;
       cursor: pointer;
     }
-    .mode-btn.active {
-      background: #0284c7;
-      color: #fff;
-      border-color: #38bdf8;
+    .zoom-pill.active { background: #facc15; color: #06090f; }
+    .zoom-slider { width: 64px; accent-color: #facc15; height: 4px; }
+
+    /* Toast & Quality Badge */
+    .toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      color: #4ade80;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      display: none;
+      white-space: nowrap;
+      z-index: 35;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .toast.error { color: #fca5a5; border-color: rgba(239, 68, 68, 0.55); }
+    .toast.info { color: #bae6fd; border-color: rgba(56, 189, 248, 0.55); }
+
+    .score-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(6, 9, 15, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+    }
+    .score-badge.show { display: block; }
+    .score-badge.good { border-color: rgba(74, 222, 128, 0.55); color: #86efac; }
+    .score-badge.warn { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+    .score-badge.bad { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+
+    /* QR Banner */
+    .qr-banner {
+      position: absolute;
+      bottom: 52px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .qr-banner.show { display: flex; }
+    .qr-text {
+      word-break: break-all;
+      color: #bae6fd;
+      background: rgba(2, 6, 23, 0.8);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    /* Preview Canvas + Compare + Perspective Quad */
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #020408;
+      padding: 6px;
+      overflow: hidden;
+    }
+    .preview-stage.show { display: flex; }
+    .canvas-wrap {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      touch-action: none;
+    }
+    #previewCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      background: #000;
+      transform-origin: center center;
+    }
+    .split-line {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      z-index: 8;
+      pointer-events: none;
+    }
+    .split-handle {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #fff;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9;
+      pointer-events: none;
+    }
+    .cmp-tag {
+      position: absolute;
+      top: 8px;
+      background: rgba(6, 9, 15, 0.75);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      z-index: 7;
+    }
+    #labelBefore { left: 8px; }
+    #labelAfter { right: 8px; color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5); }
+
+    /* 4-Corner Perspective Overlay (#18) */
+    .quad-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      z-index: 15;
+      touch-action: none;
+    }
+    .quad-overlay.show { display: block; }
+    .quad-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .quad-handle {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.35);
+      border: 3px solid #38bdf8;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+      cursor: grab;
+      touch-action: none;
+    }
+    .quad-bar {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 6px;
+      z-index: 18;
+      background: rgba(6, 9, 15, 0.88);
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .quad-bar.show { display: flex; }
+
+    /* Fallback */
+    .fallback-msg {
+      display: none;
+      text-align: center;
+      padding: 22px;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      max-width: 320px;
+      z-index: 5;
+    }
+    .fallback-msg.show { display: block; }
+    .fallback-msg button {
+      margin-top: 12px;
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-inline: 4px;
+    }
+
+    /* Preview Tool Strip */
+    .preview-tools {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      background: rgba(15, 23, 42, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .preview-tools::-webkit-scrollbar { display: none; }
+    .preview-tools.show { display: flex; }
+
+    /* Dock */
+    .dock {
+      flex-shrink: 0;
+      background: rgba(6, 9, 15, 0.97);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 25;
+    }
+    .mode-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .mode-strip::-webkit-scrollbar { display: none; }
+    .mode-btn {
+      background: var(--surface);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mode-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .live-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--muted);
+      gap: 6px;
+    }
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      background: #334155;
+      border-radius: 999px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    input.switch-input { display: none; }
+    input.switch-input:checked + .switch { background: #16a34a; }
+    input.switch-input:checked + .switch::after { transform: translateX(16px); }
+
     .shutter-row {
       display: flex;
       align-items: center;
-      justify-content: space-around;
-      padding: 6px 0;
+      justify-content: space-between;
+      padding: 2px 4px 0;
+      gap: 6px;
     }
-    .icon-btn {
-      background: #1e293b;
+    .side-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
       color: #e2e8f0;
-      border: 1px solid #334155;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.62rem;
+      font-weight: 700;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .side-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .count-badge {
+      position: absolute;
+      top: 2px; right: 2px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 0.58rem;
+      padding: 1px 4px;
+      border-radius: 999px;
+      font-weight: 800;
     }
     .shutter-btn {
-      width: 72px;
-      height: 72px;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 5px solid #38bdf8;
+      background: #fff;
+      border: 4px solid var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), 0 0 18px rgba(56, 189, 248, 0.35);
       cursor: pointer;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      flex-shrink: 0;
       transition: transform 0.1s;
     }
-    .shutter-btn:active { transform: scale(0.92); }
-    .action-row {
+    .shutter-btn:active { transform: scale(0.9); }
+
+    .preview-actions {
       display: none;
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
-    .action-row button {
-      flex: 1;
-      padding: 11px;
+    .preview-actions.show { display: grid; }
+    .act-btn {
+      padding: 10px 4px;
       border-radius: 10px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.88rem;
+      border: 1px solid transparent;
+      font-size: 0.74rem;
+      font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      position: relative;
     }
-    .btn-primary { background: #16a34a; color: #fff; }
-    .btn-secondary { background: #334155; color: #fff; }
-    .btn-outline { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8 !important; }
-    .toggle-row {
+    .act-dark { background: var(--surface2); color: #f8fafc; border-color: var(--border); }
+    .act-blue { background: var(--accent-dark); color: #fff; }
+    .act-green { background: var(--green); color: #fff; }
+    .dirty-dot {
+      position: absolute;
+      top: 4px; right: 5px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #facc15;
+      display: none;
+    }
+    .dirty-dot.show { display: block; }
+
+    /* Drawers */
+    .drawer {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.98);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+      max-height: 68%;
+      overflow-y: auto;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .drawer.show { display: flex; }
+    .drawer-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .drawer-title { font-size: 0.88rem; font-weight: 700; color: #f1f5f9; }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 102px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .slider-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+      gap: 8px;
+    }
+    .setting-row select, .setting-row input[type="text"] {
+      background: var(--surface2);
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      max-width: 155px;
+    }
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .hist-item {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #020617;
+      cursor: pointer;
+      position: relative;
+    }
+    .hist-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hist-item span {
+      position: absolute; bottom: 2px; left: 2px; right: 2px;
+      font-size: 0.56rem;
+      background: rgba(0, 0, 0, 0.72);
+      color: #e2e8f0;
+      text-align: center;
+      border-radius: 4px;
+      padding: 1px 2px;
+    }
+    .note-box {
+      font-size: 0.71rem;
+      color: #94a3b8;
+      line-height: 1.45;
+      background: rgba(2, 6, 23, 0.7);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .batch-progress {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 9, 15, 0.88);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .batch-progress.show { display: flex; }
+    .progress-bar-bg {
+      width: 82%;
+      height: 10px;
+      border-radius: 999px;
       background: #1e293b;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.85rem;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s;
     }
     input[type="file"] { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <div class="flash-overlay" id="flashOverlay"></div>
 
-  <header>
-    <h1>Auto-Clean Camera</h1>
-    <span class="badge" id="modeBadge">Auto Clean</span>
-  </header>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="camStatusDot"></span>
+        <span>CleanCam Pro</span>
+        <span class="apk-tag hidden" id="apkTag">APK</span>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="topFlashBtn" title="फ़्लैश">⚡</button>
+        <button class="pill-btn" id="topGridBtn" title="ग्रिड">▦</button>
+        <button class="pill-btn" id="topLevelBtn" title="सीधी लाइन">📐</button>
+        <button class="pill-btn" id="topTimerBtn" title="टाइमर">⏱ 0s</button>
+        <button class="pill-btn" id="topAspectBtn" title="साइज">3:4</button>
+        <button class="pill-btn" id="topSettingsBtn" title="सेटिंग्स">⚙</button>
+      </div>
+    </header>
 
-  <div class="viewer">
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="previewCanvas"></canvas>
-    <div class="fallback-msg" id="fallbackMsg">
-      लाइव कैमरा शुरू नहीं हुआ।<br><br>
-      नीचे <b>"फोन कैमरा"</b> बटन दबाकर सीधे फोटो खींचें — फोटो ऑटोमेटिक साफ होकर गैलरी में सेव हो जाएगी।
+    <!-- Main Stage -->
+    <main class="stage" id="stage">
+      <div class="toast" id="toast"></div>
+
+      <!-- Live Camera View -->
+      <div class="view-frame" id="viewFrame">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="grid-overlay" id="gridOverlay"></div>
+        <div class="level-bar" id="levelBar"><div class="level-line" id="levelLine"></div></div>
+        <div class="id-guide" id="idGuide"><span class="id-guide-label" id="idGuideLabel">आगे (Front) वाला हिस्सा रखें</span></div>
+        <div class="focus-ring" id="focusRing"></div>
+        <div class="countdown-overlay" id="countdownOverlay"></div>
+      </div>
+
+      <!-- Floating Live Quick Buttons -->
+      <div class="live-float-top" id="liveFloatTop">
+        <button class="pill-btn" id="voiceBtn" title="बोलकर क्लिक">🎤</button>
+        <button class="pill-btn" id="qrBtn" title="QR स्कैन">QR</button>
+      </div>
+
+      <!-- QR Result Banner -->
+      <div class="qr-banner" id="qrBanner">
+        <strong style="color:#38bdf8;">QR / बारकोड मिला:</strong>
+        <div class="qr-text" id="qrText"></div>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn active" id="qrCopyBtn">कॉपी करें</button>
+          <button class="pill-btn" id="qrOpenBtn">खोलें</button>
+          <button class="pill-btn" id="qrCloseBtn">बंद</button>
+        </div>
+      </div>
+
+      <!-- Fallback -->
+      <div class="fallback-msg" id="fallbackMsg">
+        लाइव कैमरा शुरू नहीं हो सका। कैमरा परमिशन <b>Allow</b> करें या नीचे के बटन से फोन का कैमरा / गैलरी खोलें।
+        <br />
+        <button id="retryCamBtn">दोबारा चालू करें</button>
+        <button id="fallbackCamBtn">फोन कैमरा</button>
+      </div>
+
+      <!-- Zoom Bar -->
+      <div class="zoom-wrap" id="zoomWrap">
+        <button class="zoom-pill active" data-z="1">1x</button>
+        <button class="zoom-pill" data-z="1.5">1.5x</button>
+        <button class="zoom-pill" data-z="2">2x</button>
+        <button class="zoom-pill" data-z="3">3x</button>
+        <input type="range" class="zoom-slider" id="zoomSlider" min="1" max="4" step="0.1" value="1" />
+      </div>
+
+      <!-- Preview Stage -->
+      <div class="preview-stage" id="previewStage">
+        <div class="quad-bar" id="quadBar">
+          <button class="pill-btn good" id="applyQuadBtn">✓ सीधा करें</button>
+          <button class="pill-btn" id="cancelQuadBtn">रद्द करें</button>
+        </div>
+        <div class="quad-bar" id="toolBar">
+          <span id="toolHint" style="font-size:0.7rem;color:#e2e8f0;align-self:center;padding:0 4px;"></span>
+          <button class="pill-btn active" id="doneToolBtn">✓ ठीक है</button>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="previewCanvas"></canvas>
+          <span class="cmp-tag" id="labelBefore">असली</span>
+          <span class="cmp-tag" id="labelAfter">साफ़</span>
+          <div class="split-line" id="splitLine"></div>
+          <div class="split-handle" id="splitHandle">↔</div>
+
+          <!-- 4-Corner Perspective Handles -->
+          <div class="quad-overlay" id="quadOverlay">
+            <svg class="quad-svg" id="quadSvg">
+              <polygon id="quadPoly" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2" />
+            </svg>
+            <div class="quad-handle" data-idx="0" id="qh0"></div>
+            <div class="quad-handle" data-idx="1" id="qh1"></div>
+            <div class="quad-handle" data-idx="2" id="qh2"></div>
+            <div class="quad-handle" data-idx="3" id="qh3"></div>
+          </div>
+        </div>
+        <div class="score-badge" id="scoreBadge"></div>
+      </div>
+
+      <!-- Batch Progress Overlay -->
+      <div class="batch-progress" id="batchProgress">
+        <strong id="batchTitle">Batch फोटो साफ़ हो रही हैं...</strong>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="batchFill"></div></div>
+        <span id="batchCountText" style="font-size:0.8rem;color:#94a3b8;">0 / 0</span>
+      </div>
+    </main>
+
+    <!-- Preview Quick Edit Tools -->
+    <div class="preview-tools" id="previewTools">
+      <button class="pill-btn" id="quadCropBtn">⬚ 4-कोने</button>
+      <button class="pill-btn" id="blurBrushBtn">🛡 धुंधला</button>
+      <button class="pill-btn" id="redEyeBtn">👁 रेड-आई</button>
+      <button class="pill-btn" id="undoBtn" title="Undo">↩ Undo</button>
+      <button class="pill-btn" id="rotLeftBtn">↺ 90°</button>
+      <button class="pill-btn" id="rotRightBtn">↻ 90°</button>
+      <button class="pill-btn" id="flipBtn">⇄ पलटें</button>
+      <button class="pill-btn" id="cropCycleBtn">✂ क्रॉप: मूल</button>
+      <button class="pill-btn" id="zoomInspectBtn">🔍 2x</button>
+      <button class="pill-btn active" id="compareToggleBtn">↔ तुलना</button>
+      <button class="pill-btn" id="holdOrigBtn">असली देखें</button>
     </div>
-    <div class="status-toast" id="toast">फोटो साफ होकर गैलरी में सेव हो गई</div>
-  </div>
 
-  <div class="controls">
-    <!-- Auto-Clean Modes -->
-    <div class="modes">
-      <button class="mode-btn active" data-mode="auto">Auto Clean</button>
-      <button class="mode-btn" data-mode="sharp">Ultra Sharp</button>
-      <button class="mode-btn" data-mode="doc">Document</button>
+    <!-- Bottom Controls Dock -->
+    <section class="dock">
+      <div class="mode-strip" id="modeStrip">
+        <button class="mode-btn" data-mode="original">Original</button>
+        <button class="mode-btn active" data-mode="auto">Auto Clean</button>
+        <button class="mode-btn" data-mode="sharp">Ultra Sharp</button>
+        <button class="mode-btn" data-mode="night">Night</button>
+        <button class="mode-btn" data-mode="doc">Document</button>
+        <button class="mode-btn" data-mode="whiteboard">Whiteboard</button>
+        <button class="mode-btn" data-mode="beauty">Beauty</button>
+        <button class="mode-btn" data-mode="pop">Color Pop</button>
+        <button class="mode-btn" data-mode="sketch">Sketch</button>
+        <button class="mode-btn" data-mode="cartoon">Cartoon</button>
+        <button class="mode-btn" data-mode="idcard">ID Card</button>
+      </div>
+
+      <!-- Live Controls -->
+      <div id="liveControls">
+        <div class="live-subbar">
+          <label class="toggle-inline">
+            <input type="checkbox" class="switch-input" id="autoSaveQuick" checked />
+            <span class="switch"></span>
+            <span>ऑटो-सेव</span>
+          </label>
+          <button class="pill-btn" id="burstBtn" style="height:26px;font-size:0.69rem;">Burst: 1</button>
+          <button class="pill-btn" id="nativeCamBtn" style="height:26px;font-size:0.69rem;">📷 फोन कैमरा</button>
+        </div>
+
+        <div class="shutter-row">
+          <button class="side-btn" id="galleryBtn" title="गैलरी / Batch">
+            <span>🖼</span><span>गैलरी</span>
+          </button>
+          <button class="side-btn" id="historyBtn" title="हिस्ट्री">
+            <img id="historyThumb" class="hidden" alt="पुरानी" />
+            <span id="historyPlaceholder">🗂</span>
+            <span id="historyLabel">हिस्ट्री</span>
+            <span class="count-badge hidden" id="historyCount">0</span>
+          </button>
+          <button class="shutter-btn" id="captureBtn" title="फोटो खींचें"></button>
+          <button class="side-btn" id="switchBtn" title="कैमरा बदलें">
+            <span>🔄</span><span>बदलें</span>
+          </button>
+          <button class="side-btn" id="openAdjustLiveBtn" title="स्लाइडर">
+            <span>🎛</span><span>फ़िल्टर</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Actions -->
+      <div class="preview-actions" id="previewActions">
+        <button class="act-btn act-dark" id="retakeBtn">← नया</button>
+        <button class="act-btn act-dark" id="editToggleBtn">🎛 एडिट</button>
+        <button class="act-btn act-green" id="saveBtn">
+          <span>⬇ सेव</span>
+          <span class="dirty-dot" id="dirtyDot"></span>
+        </button>
+        <button class="act-btn act-blue" id="shareBtn">⤴ शेयर</button>
+      </div>
+    </section>
+
+    <!-- Gallery Action Sheet (Single vs Batch) -->
+    <div class="drawer" id="galleryDrawer">
+      <div class="drawer-head">
+        <span class="drawer-title">गैलरी से चुनें</span>
+        <button class="pill-btn" id="closeGalleryBtn">बंद</button>
+      </div>
+      <button class="act-btn act-blue" id="pickSingleBtn" style="padding:12px;">एक फोटो खोलकर साफ़ व एडिट करें</button>
+      <button class="act-btn act-green" id="pickBatchBtn" style="padding:12px;">Batch Clean: एक साथ कई फोटो ऑटो-क्लीन और सेव करें</button>
+      <div class="note-box">Batch मोड में चुनी गई सभी फोटो आपके अभी के मोड, स्लाइडर और Watermark सेटिंग के साथ अपने आप साफ़ होकर सेव होंगी।</div>
     </div>
 
-    <!-- Auto Save Switch -->
-    <label class="toggle-row">
-      <span>फोटो खींचते ही गैलरी में ऑटो-सेव करें</span>
-      <input type="checkbox" id="autoSaveToggle" checked />
-    </label>
-
-    <!-- Live Camera Buttons -->
-    <div class="shutter-row" id="liveControls">
-      <button class="icon-btn" id="switchBtn">कैमरा बदलें</button>
-      <button class="shutter-btn" id="captureBtn" title="फोटो खींचें"></button>
-      <button class="icon-btn" id="nativeCamBtn">फोन कैमरा</button>
-      <input type="file" id="nativeInput" accept="image/*" capture="environment" />
+    <!-- Adjustments Drawer -->
+    <div class="drawer" id="adjustDrawer">
+      <div class="drawer-head">
+        <span class="drawer-title">सफ़ाई और रंग कंट्रोल</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn" id="resetAdjustBtn">रीसेट</button>
+          <button class="pill-btn" id="closeAdjustBtn">बंद</button>
+        </div>
+      </div>
+      <div class="slider-row"><span>ब्राइटनेस</span><input type="range" id="slBrightness" min="-40" max="40" value="0" /><span class="slider-val" id="valBrightness">0</span></div>
+      <div class="slider-row"><span>कॉन्ट्रास्ट</span><input type="range" id="slContrast" min="-40" max="40" value="0" /><span class="slider-val" id="valContrast">0</span></div>
+      <div class="slider-row"><span>शैडो (अंधेरा)</span><input type="range" id="slShadows" min="-30" max="50" value="0" /><span class="slider-val" id="valShadows">0</span></div>
+      <div class="slider-row"><span>हाइलाइट (चमक)</span><input type="range" id="slHighlights" min="-30" max="50" value="0" /><span class="slider-val" id="valHighlights">0</span></div>
+      <div class="slider-row"><span>दाने (Denoise)</span><input type="range" id="slDenoise" min="-30" max="50" value="0" /><span class="slider-val" id="valDenoise">0</span></div>
+      <div class="slider-row"><span>शार्पनेस</span><input type="range" id="slSharpness" min="-30" max="50" value="0" /><span class="slider-val" id="valSharpness">0</span></div>
+      <div class="slider-row"><span>रंग (Vibrance)</span><input type="range" id="slVibrance" min="-50" max="50" value="0" /><span class="slider-val" id="valVibrance">0</span></div>
+      <div class="slider-row"><span>पीला/नीला (Warm)</span><input type="range" id="slWarmth" min="-40" max="40" value="0" /><span class="slider-val" id="valWarmth">0</span></div>
+      <div class="slider-row"><span>हरा/गुलाबी (Tint)</span><input type="range" id="slTint" min="-40" max="40" value="0" /><span class="slider-val" id="valTint">0</span></div>
+      <div class="slider-row"><span>धुंध हटाएं (Dehaze)</span><input type="range" id="slDehaze" min="0" max="50" value="0" /><span class="slider-val" id="valDehaze">0</span></div>
+      <div class="slider-row"><span>चेहरा स्मूद</span><input type="range" id="slSmooth" min="0" max="50" value="0" /><span class="slider-val" id="valSmooth">0</span></div>
+      <div class="slider-row"><span>Color Pop रेंज</span><input type="range" id="slPopTol" min="8" max="60" value="26" /><span class="slider-val" id="valPopTol">26</span></div>
+      <div class="slider-row"><span>धुंधला ब्रश साइज</span><input type="range" id="slBrush" min="12" max="64" value="28" /><span class="slider-val" id="valBrush">28</span></div>
+      <div class="setting-row" style="border-bottom:none;">
+        <span>Document / Whiteboard ब्लैक & व्हाइट</span>
+        <label class="toggle-inline"><input type="checkbox" class="switch-input" id="docBwToggle" /><span class="switch"></span></label>
+      </div>
     </div>
 
-    <!-- After Capture Preview Buttons -->
-    <div class="action-row" id="previewControls">
-      <button class="btn-secondary" id="retakeBtn">नया फोटो</button>
-      <button class="btn-outline" id="compareBtn">असली देखें</button>
-      <button class="btn-primary" id="saveAgainBtn">सेव / शेयर</button>
+    <!-- Settings Drawer -->
+    <div class="drawer" id="settingsDrawer">
+      <div class="drawer-head">
+        <span class="drawer-title">कैमरा और APK सेटिंग्स</span>
+        <button class="pill-btn" id="closeSettingsBtn">बंद</button>
+      </div>
+      <div class="setting-row"><span>फोटो खींचते ही ऑटो-सेव</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="autoSaveToggle" checked /><span class="switch"></span></label></div>
+      <div class="setting-row"><span>शटर साउंड</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="soundToggle" checked /><span class="switch"></span></label></div>
+      <div class="setting-row"><span>सेल्फ़ी मिरर सेव</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="mirrorToggle" checked /><span class="switch"></span></label></div>
+      <div class="setting-row"><span>स्क्रीन फ़्लैश (सेल्फ़ी)</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="screenFlashToggle" /><span class="switch"></span></label></div>
+      <div class="setting-row"><span>Watermark / तारीख स्टैंप</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="wmToggle" /><span class="switch"></span></label></div>
+      <div class="setting-row"><span>Watermark नाम</span><input type="text" id="wmText" value="CleanCam Pro" maxlength="28" /></div>
+      <div class="setting-row"><span>Watermark स्थान</span>
+        <select id="wmPos">
+          <option value="br">नीचे दाईं तरफ़</option>
+          <option value="bl">नीचे बाईं तरफ़</option>
+          <option value="tr">ऊपर दाईं तरफ़</option>
+        </select>
+      </div>
+      <div class="setting-row"><span>फोटो साइज (रिज़ॉल्यूशन)</span>
+        <select id="qualitySelect">
+          <option value="1280">Fast (1280px)</option>
+          <option value="1920" selected>HD (1920px)</option>
+          <option value="2560">Ultra HD (2560px)</option>
+        </select>
+      </div>
+      <div class="slider-row" style="padding:4px 2px;"><span>JPEG क्वालिटी %</span><input type="range" id="jpegQSlider" min="60" max="98" value="93" /><span class="slider-val" id="jpegQVal">93</span></div>
+      <div class="slider-row hidden" id="evRow" style="padding:4px 2px;"><span>एक्सपोज़र (EV)</span><input type="range" id="evSlider" min="-2" max="2" step="0.2" value="0" /><span class="slider-val" id="evVal">0</span></div>
+      <div class="note-box">
+        <b>सेव स्थान:</b> Android APK के अंदर फोटो सीधे गैलरी के <b>DCIM/CleanCam</b> फोल्डर में सेव होती हैं। ब्राउज़र में <b>Downloads</b> फोल्डर में सेव होती हैं।<br /><br />
+        <b>ईमानदार सीमा:</b> इस ऑफ़लाइन ऐप में सर्वर/API वाले क्लाउड AI फ़ीचर (Magic Eraser, AI Outpainting, Sky Replace, Face Restore, Live Translate आदि) शामिल नहीं हैं।
+      </div>
+      <button class="pill-btn" id="resetAllBtn" style="align-self:flex-start;">सभी सेटिंग्स रीसेट करें</button>
     </div>
+
+    <!-- History Drawer (IndexedDB Persistent) -->
+    <div class="drawer" id="historyDrawer">
+      <div class="drawer-head">
+        <span class="drawer-title">स्थायी हिस्ट्री (आखिरी 20)</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn" id="clearHistoryBtn">साफ़ करें</button>
+          <button class="pill-btn" id="closeHistoryBtn">बंद</button>
+        </div>
+      </div>
+      <div class="history-grid" id="historyGrid"></div>
+      <div class="note-box" id="historyEmpty">अभी कोई सेव फोटो नहीं है। फोटो खींचते ही यहां स्थायी रूप से सुरक्षित रहेंगी — ऐप बंद करने के बाद भी दिखेंगी।</div>
+    </div>
+
+    <input type="file" id="nativeInput" accept="image/*" capture="environment" />
+    <input type="file" id="galleryInput" accept="image/*" />
+    <input type="file" id="batchInput" accept="image/*" multiple />
   </div>
 
   <script>
-    const video = document.getElementById('video');
-    const previewCanvas = document.getElementById('previewCanvas');
-    const ctx = previewCanvas.getContext('2d', { willReadFrequently: true });
-    const toast = document.getElementById('toast');
-    const fallbackMsg = document.getElementById('fallbackMsg');
-    const liveControls = document.getElementById('liveControls');
-    const previewControls = document.getElementById('previewControls');
-    const autoSaveToggle = document.getElementById('autoSaveToggle');
-    const modeBadge = document.getElementById('modeBadge');
-    const nativeInput = document.getElementById('nativeInput');
+    (() => {
+      'use strict';
 
-    let currentStream = null;
-    let facingMode = 'environment';
-    let currentMode = 'auto';
-    let originalImageData = null;
-    let cleanedImageData = null;
-    let showingOriginal = false;
-    let lastSavedBlob = null;
-    let lastFileName = 'CleanCam.jpg';
+      const $ = (id) => document.getElementById(id);
+      const isNativeAPK = () => !!(window.AndroidGallery && typeof window.AndroidGallery.isNativeApp === 'function');
 
-    // Show status notification
-    function showToast(msg, duration = 2600) {
-      toast.textContent = msg;
-      toast.style.display = 'block';
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => { toast.style.display = 'none'; }, duration);
-    }
+      // DOM refs
+      const video = $('video'), viewFrame = $('viewFrame'), stage = $('stage');
+      const gridOverlay = $('gridOverlay'), levelBar = $('levelBar'), levelLine = $('levelLine');
+      const idGuide = $('idGuide'), idGuideLabel = $('idGuideLabel');
+      const focusRing = $('focusRing'), flashOverlay = $('flashOverlay'), countdownOverlay = $('countdownOverlay');
+      const fallbackMsg = $('fallbackMsg'), toast = $('toast'), zoomWrap = $('zoomWrap'), zoomSlider = $('zoomSlider');
+      const liveFloatTop = $('liveFloatTop'), camStatusDot = $('camStatusDot'), apkTag = $('apkTag');
+      const previewStage = $('previewStage'), canvasWrap = $('canvasWrap'), previewCanvas = $('previewCanvas');
+      const pCtx = previewCanvas.getContext('2d', { willReadFrequently: true });
+      const splitLine = $('splitLine'), splitHandle = $('splitHandle'), labelBefore = $('labelBefore'), labelAfter = $('labelAfter');
+      const scoreBadge = $('scoreBadge'), previewTools = $('previewTools'), liveControls = $('liveControls');
+      const previewActions = $('previewActions'), dirtyDot = $('dirtyDot');
+      const quadOverlay = $('quadOverlay'), quadPoly = $('quadPoly'), quadBar = $('quadBar');
+      const toolBar = $('toolBar'), toolHint = $('toolHint');
 
-    // Start Live Camera (works on HTTPS / localhost)
-    async function startCamera() {
-      if (currentStream) {
-        currentStream.getTracks().forEach(track => track.stop());
-      }
-      try {
-        currentStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: facingMode },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
-          },
-          audio: false
-        });
-        video.srcObject = currentStream;
-        video.style.display = 'block';
-        fallbackMsg.style.display = 'none';
-      } catch (err) {
-        video.style.display = 'none';
-        fallbackMsg.style.display = 'block';
-      }
-    }
+      const topFlashBtn = $('topFlashBtn'), topGridBtn = $('topGridBtn'), topLevelBtn = $('topLevelBtn');
+      const topTimerBtn = $('topTimerBtn'), topAspectBtn = $('topAspectBtn');
+      const autoSaveQuick = $('autoSaveQuick'), autoSaveToggle = $('autoSaveToggle');
+      const soundToggle = $('soundToggle'), mirrorToggle = $('mirrorToggle'), screenFlashToggle = $('screenFlashToggle');
+      const wmToggle = $('wmToggle'), wmText = $('wmText'), wmPos = $('wmPos');
+      const qualitySelect = $('qualitySelect'), jpegQSlider = $('jpegQSlider'), jpegQVal = $('jpegQVal');
+      const docBwToggle = $('docBwToggle'), evRow = $('evRow'), evSlider = $('evSlider'), evVal = $('evVal');
+      const nativeInput = $('nativeInput'), galleryInput = $('galleryInput'), batchInput = $('batchInput');
 
-    // Mode Selection
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentMode = btn.dataset.mode;
-        modeBadge.textContent = btn.textContent;
-      });
-    });
-
-    // Switch Front/Back Camera
-    document.getElementById('switchBtn').addEventListener('click', () => {
-      facingMode = facingMode === 'environment' ? 'user' : 'environment';
-      startCamera();
-    });
-
-    // Trigger Native Phone Camera (works offline too)
-    document.getElementById('nativeCamBtn').addEventListener('click', () => {
-      nativeInput.click();
-    });
-
-    nativeInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => {
-        processSourceImage(img, img.naturalWidth, img.naturalHeight);
-        URL.revokeObjectURL(url);
+      // Presets
+      const MODE_PRESETS = {
+        original:   { label: 'Original',   prefix: 'Orig',  pass: true },
+        auto:       { label: 'Auto Clean', prefix: 'Clean', denoise: 28, sharpness: 24, coring: 4.5, contrast: 12, brightness: 3, shadows: 18, highlights: 24, vibrance: 14, wb: 0.35, levelsBlend: 0.36, dehaze: 6, smooth: 0 },
+        sharp:      { label: 'Ultra Sharp',prefix: 'Sharp', denoise: 40, sharpness: 52, coring: 5.5, contrast: 16, brightness: 2, shadows: 14, highlights: 22, vibrance: 16, wb: 0.30, levelsBlend: 0.40, dehaze: 10, smooth: 0 },
+        night:      { label: 'Night',      prefix: 'Night', denoise: 68, sharpness: 20, coring: 6.5, contrast: 10, brightness: 12, shadows: 40, highlights: 34, vibrance: 14, wb: 0.42, levelsBlend: 0.30, dehaze: 4, smooth: 0 },
+        doc:        { label: 'Document',   prefix: 'Doc',   denoise: 30, sharpness: 56, coring: 5.0, contrast: 28, brightness: 6, shadows: 0, highlights: 0, vibrance: -6, wb: 0.4, levelsBlend: 0.15, doc: true, dehaze: 0, smooth: 0 },
+        whiteboard: { label: 'Whiteboard', prefix: 'Board', denoise: 34, sharpness: 62, coring: 4.8, contrast: 34, brightness: 8, shadows: 0, highlights: 0, vibrance: 6, wb: 0.4, levelsBlend: 0.15, doc: true, board: true, dehaze: 0, smooth: 0 },
+        beauty:     { label: 'Beauty',     prefix: 'Beauty',denoise: 32, sharpness: 14, coring: 7.0, contrast: 6, brightness: 6, shadows: 22, highlights: 18, vibrance: 12, wb: 0.2, levelsBlend: 0.22, dehaze: 0, smooth: 34 },
+        pop:        { label: 'Color Pop',  prefix: 'Pop',   denoise: 22, sharpness: 20, coring: 5.0, contrast: 14, brightness: 2, shadows: 10, highlights: 16, vibrance: 22, wb: 0.25, levelsBlend: 0.26, pop: true, dehaze: 0, smooth: 0 },
+        sketch:     { label: 'Sketch',     prefix: 'Sketch',sketch: true },
+        cartoon:    { label: 'Cartoon',    prefix: 'Cart',  cartoon: true },
+        idcard:     { label: 'ID Card',    prefix: 'IDCard',denoise: 26, sharpness: 48, coring: 5.0, contrast: 22, brightness: 4, shadows: 10, highlights: 16, vibrance: 4, wb: 0.35, levelsBlend: 0.25, dehaze: 4, smooth: 0 }
       };
-      img.src = url;
-      nativeInput.value = '';
-    });
 
-    // Capture from Live Video
-    document.getElementById('captureBtn').addEventListener('click', () => {
-      if (!video.videoWidth) {
-        nativeInput.click();
-        return;
-      }
-      processSourceImage(video, video.videoWidth, video.videoHeight);
-    });
+      const ASPECT_OPTIONS = ['3:4', '4:3', '1:1', '16:9', 'full'];
+      const CROP_OPTIONS = ['orig', '4:3', '3:4', '1:1', '16:9'];
+      const CROP_LABELS = { orig: 'मूल', '4:3': '4:3', '3:4': '3:4', '1:1': '1:1', '16:9': '16:9' };
+      const TIMER_OPTIONS = [0, 3, 5, 10];
+      const BURST_OPTIONS = [1, 3, 5];
+      const STORAGE_KEY = 'cleancam_pro_settings_v3';
 
-    // Core Pipeline: Draw -> Auto Clean -> Preview -> Auto Save
-    function processSourceImage(source, srcW, srcH) {
-      const MAX_DIM = 1920;
-      let w = srcW, h = srcH;
-      if (w > MAX_DIM || h > MAX_DIM) {
-        const scale = MAX_DIM / Math.max(w, h);
-        w = Math.round(w * scale);
-        h = Math.round(h * scale);
-      }
+      const state = {
+        stream: null, track: null, caps: {},
+        facingMode: 'environment', torchOn: false, screenFlash: false,
+        gridOn: false, levelOn: false, soundOn: true, mirrorFront: true, autoSave: true,
+        wmOn: false, wmText: 'CleanCam Pro', wmPos: 'br',
+        timerSec: 0, burstCount: 1, aspectMode: '3:4',
+        maxSaveSize: 1920, jpegQ: 93, mode: 'auto', docBW: false,
+        zoom: 1, hwZoomSupported: false, hwTorchSupported: false,
+        isPreview: false, countingDown: false,
+        rotation: 0, flipH: false, cropMode: 'orig',
+        compareOn: true, splitPos: 0.5, holdingOriginal: false, zoomInspect: false,
+        activeTool: 'none', // 'none' | 'quad' | 'blur' | 'redeye' | 'pop'
+        popHue: 0, popSatMin: 0.16, popTol: 26, brushSize: 28,
+        dirtyExport: false, lastBlob: null, lastFileName: 'CleanCam.jpg',
+        lastScore: null, idFrontCanvas: null,
+        qrScanning: false, qrTimer: null,
+        voiceActive: false, speechRec: null,
+        corners: [{x:0.08,y:0.08},{x:0.92,y:0.08},{x:0.92,y:0.92},{x:0.08,y:0.92}],
+        adj: { brightness:0, contrast:0, shadows:0, highlights:0, denoise:0, sharpness:0, vibrance:0, warmth:0, tint:0, dehaze:0, smooth:0 }
+      };
 
-      previewCanvas.width = w;
-      previewCanvas.height = h;
-      ctx.drawImage(source, 0, 0, w, h);
+      let sourceCanvas = null, rawCanvas = null, previewSrcCanvas = null;
+      let beforeCanvas = document.createElement('canvas');
+      let afterCanvas = document.createElement('canvas');
+      let previewSrcImgData = null;
+      let undoStack = [];
+      let renderTimer = null, wakeLock = null, audioCtx = null, dbPromise = null;
+      let historyList = [];
 
-      originalImageData = ctx.getImageData(0, 0, w, h);
-      cleanedImageData = autoCleanImage(originalImageData, currentMode);
-      ctx.putImageData(cleanedImageData, 0, 0);
-
-      showingOriginal = false;
-      document.getElementById('compareBtn').textContent = 'असली देखें';
-      video.style.display = 'none';
-      fallbackMsg.style.display = 'none';
-      previewCanvas.style.display = 'block';
-      liveControls.style.display = 'none';
-      previewControls.style.display = 'flex';
-
-      saveCanvasToGallery(autoSaveToggle.checked);
-    }
-
-    // Automatic Photo Cleaning Algorithm (Auto-Levels + Clarity + Sharpen)
-    function autoCleanImage(imgData, mode) {
-      const { width, height, data } = imgData;
-      const len = data.length;
-      const out = new Uint8ClampedArray(len);
-
-      // Step 1: Build luminance histogram (2nd to 98th percentile for auto contrast)
-      const hist = new Uint32Array(256);
-      for (let i = 0; i < len; i += 16) {
-        const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-        hist[lum]++;
-      }
-      const totalSamples = hist.reduce((a, b) => a + b, 0);
-      let low = 0, high = 255, acc = 0;
-      for (let i = 0; i < 256; i++) {
-        acc += hist[i];
-        if (acc >= totalSamples * 0.02) { low = i; break; }
-      }
-      acc = 0;
-      for (let i = 255; i >= 0; i--) {
-        acc += hist[i];
-        if (acc >= totalSamples * 0.02) { high = i; break; }
-      }
-      const range = Math.max(high - low, 25);
-
-      const contrastBlend = mode === 'doc' ? 0.92 : 0.65;
-      const satBoost = mode === 'doc' ? 0.85 : (mode === 'sharp' ? 1.15 : 1.10);
-      const gamma = mode === 'doc' ? 0.85 : 0.93; // Lighten dark shadows slightly
-
-      // Step 2: Apply Auto-Levels, Gamma Lift, and Color Clarity
-      for (let i = 0; i < len; i += 4) {
-        let r = data[i], g = data[i + 1], b = data[i + 2];
-
-        // Auto-contrast stretch
-        const nr = Math.min(255, Math.max(0, ((r - low) / range) * 255));
-        const ng = Math.min(255, Math.max(0, ((g - low) / range) * 255));
-        const nb = Math.min(255, Math.max(0, ((b - low) / range) * 255));
-
-        r = r * (1 - contrastBlend) + nr * contrastBlend;
-        g = g * (1 - contrastBlend) + ng * contrastBlend;
-        b = b * (1 - contrastBlend) + nb * contrastBlend;
-
-        // Gentle brightness lift
-        r = 255 * Math.pow(r / 255, gamma);
-        g = 255 * Math.pow(g / 255, gamma);
-        b = 255 * Math.pow(b / 255, gamma);
-
-        // Saturation / clarity adjustment
-        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-        out[i]     = gray + (r - gray) * satBoost;
-        out[i + 1] = gray + (g - gray) * satBoost;
-        out[i + 2] = gray + (b - gray) * satBoost;
-        out[i + 3] = 255;
-      }
-
-      // Step 3: 3x3 Unsharp Sharpening Filter
-      const sharpStrength = mode === 'sharp' ? 0.65 : (mode === 'doc' ? 0.75 : 0.35);
-      const sharpened = new Uint8ClampedArray(out);
-      const centerWeight = 1 + 4 * sharpStrength;
-
-      for (let y = 1; y < height - 1; y++) {
-        for (let x = 1; x < width - 1; x++) {
-          const idx = (y * width + x) * 4;
-          const up = idx - width * 4;
-          const down = idx + width * 4;
-          const left = idx - 4;
-          const right = idx + 4;
-
-          for (let c = 0; c < 3; c++) {
-            sharpened[idx + c] =
-              out[idx + c] * centerWeight -
-              (out[up + c] + out[down + c] + out[left + c] + out[right + c]) * sharpStrength;
-          }
-        }
-      }
-
-      return new ImageData(sharpened, width, height);
-    }
-
-    // Export JPEG and Save directly to Phone Downloads / Gallery
-    function saveCanvasToGallery(autoTrigger) {
-      const now = new Date();
-      const stamp = now.toISOString().replace(/[-:T.]/g, '').slice(0, 14);
-      lastFileName = `CleanCam_${stamp}.jpg`;
-
-      previewCanvas.toBlob((blob) => {
-        if (!blob) return;
-        lastSavedBlob = blob;
-
-        if (autoTrigger) {
-          triggerDownload(blob, lastFileName);
-          showToast('फोटो साफ होकर गैलरी में सेव हो गई');
-        } else {
-          showToast('फोटो साफ हो गई — सेव बटन दबाएं');
-        }
-      }, 'image/jpeg', 0.94);
-    }
-
-    function triggerDownload(blob, fileName) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-    }
-
-    // Compare Before / After
-    document.getElementById('compareBtn').addEventListener('click', () => {
-      if (!originalImageData || !cleanedImageData) return;
-      showingOriginal = !showingOriginal;
-      ctx.putImageData(showingOriginal ? originalImageData : cleanedImageData, 0, 0);
-      document.getElementById('compareBtn').textContent = showingOriginal ? 'साफ देखें' : 'असली देखें';
-    });
-
-    // Retake Photo
-    document.getElementById('retakeBtn').addEventListener('click', () => {
-      previewCanvas.style.display = 'none';
-      previewControls.style.display = 'none';
-      liveControls.style.display = 'flex';
-      if (currentStream) {
-        video.style.display = 'block';
-      } else {
-        fallbackMsg.style.display = 'block';
-      }
-    });
-
-    // Manual Save or Native Android Share
-    document.getElementById('saveAgainBtn').addEventListener('click', async () => {
-      if (!lastSavedBlob) return;
-      const file = new File([lastSavedBlob], lastFileName, { type: 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // ---------- Settings Storage ----------
+      function loadSettings() {
         try {
-          await navigator.share({ files: [file], title: 'Auto-Clean Photo' });
-          return;
+          const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          ['autoSave','gridOn','levelOn','soundOn','mirrorFront','screenFlash','docBW','wmOn'].forEach(k => {
+            if (typeof s[k] === 'boolean') state[k] = s[k];
+          });
+          if (MODE_PRESETS[s.mode]) state.mode = s.mode;
+          if (ASPECT_OPTIONS.includes(s.aspectMode)) state.aspectMode = s.aspectMode;
+          if ([1280,1920,2560].includes(s.maxSaveSize)) state.maxSaveSize = s.maxSaveSize;
+          if (typeof s.jpegQ === 'number' && s.jpegQ >= 60 && s.jpegQ <= 98) state.jpegQ = s.jpegQ;
+          if (typeof s.wmText === 'string') state.wmText = s.wmText.slice(0, 28);
+          if (['br','bl','tr'].includes(s.wmPos)) state.wmPos = s.wmPos;
+          if (typeof s.popTol === 'number') state.popTol = s.popTol;
+          if (typeof s.brushSize === 'number') state.brushSize = s.brushSize;
+        } catch (_) {}
+        syncControlsFromState();
+      }
+      function persistSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            autoSave: state.autoSave, gridOn: state.gridOn, levelOn: state.levelOn,
+            soundOn: state.soundOn, mirrorFront: state.mirrorFront, screenFlash: state.screenFlash,
+            docBW: state.docBW, wmOn: state.wmOn, wmText: state.wmText, wmPos: state.wmPos,
+            mode: state.mode, aspectMode: state.aspectMode, maxSaveSize: state.maxSaveSize,
+            jpegQ: state.jpegQ, popTol: state.popTol, brushSize: state.brushSize
+          }));
         } catch (_) {}
       }
-      triggerDownload(lastSavedBlob, lastFileName);
-      showToast('गैलरी में दोबारा सेव कर दिया गया');
-    });
+      function syncControlsFromState() {
+        autoSaveQuick.checked = state.autoSave; autoSaveToggle.checked = state.autoSave;
+        soundToggle.checked = state.soundOn; mirrorToggle.checked = state.mirrorFront;
+        screenFlashToggle.checked = state.screenFlash; docBwToggle.checked = state.docBW;
+        wmToggle.checked = state.wmOn; wmText.value = state.wmText; wmPos.value = state.wmPos;
+        qualitySelect.value = String(state.maxSaveSize);
+        jpegQSlider.value = String(state.jpegQ); jpegQVal.textContent = String(state.jpegQ);
+        $('slPopTol').value = String(state.popTol); $('valPopTol').textContent = String(state.popTol);
+        $('slBrush').value = String(state.brushSize); $('valBrush').textContent = String(state.brushSize);
+        gridOverlay.classList.toggle('show', state.gridOn); topGridBtn.classList.toggle('active', state.gridOn);
+        levelBar.classList.toggle('show', state.levelOn); topLevelBtn.classList.toggle('active', state.levelOn);
+        topTimerBtn.textContent = `⏱ ${state.timerSec}s`; topTimerBtn.classList.toggle('active', state.timerSec > 0);
+        topAspectBtn.textContent = state.aspectMode === 'full' ? 'Full' : state.aspectMode;
+        $('burstBtn').textContent = `Burst: ${state.burstCount}`;
+        $('burstBtn').classList.toggle('active', state.burstCount > 1);
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+        updateIdGuide(); updateFlashUI(); applyViewFrameAspect(); updateSliderUI();
+        if (isNativeAPK()) apkTag.classList.remove('hidden');
+      }
+      function updateSliderUI() {
+        const pairs = [
+          ['slBrightness','valBrightness','brightness'], ['slContrast','valContrast','contrast'],
+          ['slShadows','valShadows','shadows'], ['slHighlights','valHighlights','highlights'],
+          ['slDenoise','valDenoise','denoise'], ['slSharpness','valSharpness','sharpness'],
+          ['slVibrance','valVibrance','vibrance'], ['slWarmth','valWarmth','warmth'],
+          ['slTint','valTint','tint'], ['slDehaze','valDehaze','dehaze'], ['slSmooth','valSmooth','smooth']
+        ];
+        pairs.forEach(([s,v,k]) => {
+          $(s).value = state.adj[k];
+          $(v).textContent = (state.adj[k] > 0 ? '+' : '') + state.adj[k];
+        });
+      }
+      function updateIdGuide() {
+        const show = !state.isPreview && state.mode === 'idcard';
+        idGuide.classList.toggle('show', show);
+        idGuideLabel.textContent = state.idFrontCanvas ? 'अब पीछे (Back) वाला हिस्सा रखें' : 'आगे (Front) वाला हिस्सा रखें';
+      }
 
-    startCamera();
+      // ---------- UI Utils ----------
+      function showToast(msg, type = 'ok', dur = 2300) {
+        toast.textContent = msg;
+        toast.className = 'toast' + (type === 'error' ? ' error' : type === 'info' ? ' info' : '');
+        toast.style.display = 'block';
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { toast.style.display = 'none'; }, dur);
+      }
+      function playBeep(freq = 820, dur = 0.055, vol = 0.07) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.value = freq; g.gain.value = vol;
+          o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+      function playShutterSound() {
+        playBeep(1100, 0.035, 0.09);
+        setTimeout(() => playBeep(620, 0.04, 0.06), 45);
+      }
+      function flashEffect(ms = 130) {
+        flashOverlay.classList.add('show');
+        setTimeout(() => flashOverlay.classList.remove('show'), ms);
+      }
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+          }
+        } catch (_) {}
+      }
+      function closeDrawers() {
+        ['adjustDrawer','settingsDrawer','historyDrawer','galleryDrawer'].forEach(id => $(id).classList.remove('show'));
+      }
+      function toggleDrawer(id) {
+        const open = !$(id).classList.contains('show');
+        closeDrawers();
+        if (open) $(id).classList.add('show');
+      }
+
+      // ---------- IndexedDB Persistent History ----------
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          if (!window.indexedDB) { resolve(null); return; }
+          const req = indexedDB.open('cleancam_pro_db', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('photos')) {
+              db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+        return dbPromise;
+      }
+      async function loadHistoryDB() {
+        const db = await openDB();
+        if (!db) return;
+        const tx = db.transaction('photos', 'readonly');
+        const req = tx.objectStore('photos').getAll();
+        req.onsuccess = () => {
+          historyList = (req.result || []).sort((a,b) => b.id - a.id).slice(0, 20);
+          renderHistoryUI();
+        };
+      }
+      async function saveToHistoryDB(blob, fileName, expCanvas, modeLabel, score) {
+        const th = document.createElement('canvas');
+        const k = 160 / Math.max(expCanvas.width, expCanvas.height);
+        th.width = Math.max(1, Math.round(expCanvas.width * k));
+        th.height = Math.max(1, Math.round(expCanvas.height * k));
+        th.getContext('2d').drawImage(expCanvas, 0, 0, th.width, th.height);
+        const rec = {
+          blob, fileName, modeLabel, score: score || null,
+          thumbUrl: th.toDataURL('image/jpeg', 0.72),
+          time: new Date().toLocaleTimeString('hi-IN', { hour:'2-digit', minute:'2-digit' })
+        };
+        const db = await openDB();
+        if (db) {
+          await new Promise((resolve) => {
+            const tx = db.transaction('photos', 'readwrite');
+            const store = tx.objectStore('photos');
+            store.add(rec);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+          // Trim beyond 20
+          const tx2 = db.transaction('photos', 'readwrite');
+          const store2 = tx2.objectStore('photos');
+          const allReq = store2.getAll();
+          allReq.onsuccess = () => {
+            const sorted = (allReq.result || []).sort((a,b) => b.id - a.id);
+            sorted.slice(20).forEach(old => store2.delete(old.id));
+            historyList = sorted.slice(0, 20);
+            renderHistoryUI();
+          };
+        } else {
+          rec.id = Date.now();
+          historyList.unshift(rec);
+          historyList = historyList.slice(0, 20);
+          renderHistoryUI();
+        }
+      }
+      async function clearHistoryDB() {
+        const db = await openDB();
+        if (db) {
+          await new Promise((res) => {
+            const tx = db.transaction('photos', 'readwrite');
+            tx.objectStore('photos').clear();
+            tx.oncomplete = res; tx.onerror = res;
+          });
+        }
+        historyList = [];
+        renderHistoryUI();
+      }
+      function renderHistoryUI() {
+        const grid = $('historyGrid'), empty = $('historyEmpty'), badge = $('historyCount');
+        const thumb = $('historyThumb'), ph = $('historyPlaceholder'), lbl = $('historyLabel');
+        grid.innerHTML = '';
+        if (!historyList.length) {
+          empty.classList.remove('hidden'); badge.classList.add('hidden');
+          thumb.classList.add('hidden'); ph.classList.remove('hidden'); lbl.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden'); badge.classList.remove('hidden');
+        badge.textContent = String(historyList.length);
+        thumb.src = historyList[0].thumbUrl; thumb.classList.remove('hidden');
+        ph.classList.add('hidden'); lbl.classList.add('hidden');
+        historyList.forEach(item => {
+          const d = document.createElement('div'); d.className = 'hist-item';
+          const img = document.createElement('img'); img.src = item.thumbUrl; img.alt = item.modeLabel || '';
+          const sp = document.createElement('span'); sp.textContent = item.time || '';
+          d.appendChild(img); d.appendChild(sp);
+          // Fix v2 bug: open saved history image in Original mode WITHOUT auto-recleaning or auto-saving duplicate
+          d.addEventListener('click', () => {
+            closeDrawers();
+            loadFileIntoEditor(item.blob, false, 'original');
+          });
+          grid.appendChild(d);
+        });
+      }
+
+      // ---------- Aspect Frame ----------
+      function parseRatio(r) {
+        if (!r || r === 'full' || r === 'orig') return null;
+        const [a,b] = r.split(':').map(Number);
+        return (a && b) ? a / b : null;
+      }
+      function applyViewFrameAspect() {
+        if (state.isPreview) return;
+        const sw = stage.clientWidth || window.innerWidth;
+        const sh = stage.clientHeight || window.innerHeight * 0.65;
+        const t = parseRatio(state.aspectMode);
+        if (!t) { viewFrame.style.width = '100%'; viewFrame.style.height = '100%'; return; }
+        let w = sw, h = w / t;
+        if (h > sh) { h = sh; w = h * t; }
+        viewFrame.style.width = Math.round(w) + 'px';
+        viewFrame.style.height = Math.round(h) + 'px';
+      }
+
+      // ---------- Camera & Hardware ----------
+      async function stopCamera() {
+        stopQRScanner();
+        if (state.stream) {
+          state.stream.getTracks().forEach(t => t.stop());
+          state.stream = null; state.track = null;
+        }
+        state.torchOn = false; updateFlashUI();
+      }
+      async function startCamera() {
+        await stopCamera();
+        camStatusDot.style.background = '#f59e0b';
+        if (isNativeAPK()) {
+          try { window.AndroidGallery.requestCameraPermission(); } catch (_) {}
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showFallback(); return;
+        }
+        const list = [
+          { video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false },
+          { video: { facingMode: state.facingMode }, audio: false },
+          { video: true, audio: false }
+        ];
+        for (const c of list) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia(c);
+            state.stream = stream; state.track = stream.getVideoTracks()[0] || null;
+            video.srcObject = stream; await video.play().catch(() => {});
+            detectCaps();
+            viewFrame.classList.remove('hidden'); fallbackMsg.classList.remove('show');
+            zoomWrap.classList.remove('hidden'); liveFloatTop.classList.remove('hidden');
+            camStatusDot.style.background = '#22c55e';
+            applyVideoTransform(); applyViewFrameAspect(); updateIdGuide(); requestWakeLock();
+            return;
+          } catch (_) {}
+        }
+        showFallback();
+      }
+      function showFallback() {
+        viewFrame.classList.add('hidden'); zoomWrap.classList.add('hidden'); liveFloatTop.classList.add('hidden');
+        fallbackMsg.classList.add('show'); camStatusDot.style.background = '#ef4444';
+      }
+      function detectCaps() {
+        state.caps = {}; state.hwZoomSupported = false; state.hwTorchSupported = false;
+        evRow.classList.add('hidden');
+        if (!state.track || typeof state.track.getCapabilities !== 'function') return;
+        try {
+          const caps = state.track.getCapabilities() || {};
+          state.caps = caps; state.hwTorchSupported = !!caps.torch;
+          if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+            state.hwZoomSupported = true;
+            zoomSlider.min = String(caps.zoom.min || 1);
+            zoomSlider.max = String(Math.min(8, caps.zoom.max));
+            zoomSlider.step = String(caps.zoom.step || 0.1);
+            state.zoom = Math.max(caps.zoom.min || 1, Math.min(state.zoom, caps.zoom.max));
+          } else {
+            zoomSlider.min = '1'; zoomSlider.max = '4'; zoomSlider.step = '0.1'; state.zoom = 1;
+          }
+          zoomSlider.value = String(state.zoom);
+          if (caps.exposureCompensation && caps.exposureCompensation.max > caps.exposureCompensation.min) {
+            evSlider.min = String(caps.exposureCompensation.min);
+            evSlider.max = String(caps.exposureCompensation.max);
+            evSlider.step = String(caps.exposureCompensation.step || 0.2);
+            evSlider.value = '0'; evVal.textContent = '0';
+            evRow.classList.remove('hidden');
+          }
+        } catch (_) {}
+        updateFlashUI();
+      }
+      function updateFlashUI() {
+        if (state.torchOn) { topFlashBtn.textContent = '⚡ ऑन'; topFlashBtn.classList.add('warn'); topFlashBtn.classList.remove('active'); }
+        else if (state.screenFlash && (state.facingMode === 'user' || !state.hwTorchSupported)) { topFlashBtn.textContent = '☀'; topFlashBtn.classList.add('active'); topFlashBtn.classList.remove('warn'); }
+        else { topFlashBtn.textContent = '⚡'; topFlashBtn.classList.remove('warn','active'); }
+      }
+      async function toggleFlash() {
+        if (state.hwTorchSupported && state.track && state.facingMode === 'environment') {
+          try {
+            const next = !state.torchOn;
+            await state.track.applyConstraints({ advanced: [{ torch: next }] });
+            state.torchOn = next; updateFlashUI(); return;
+          } catch (_) { state.hwTorchSupported = false; }
+        }
+        state.screenFlash = !state.screenFlash;
+        screenFlashToggle.checked = state.screenFlash; persistSettings(); updateFlashUI();
+        showToast(state.screenFlash ? 'स्क्रीन फ़्लैश ऑन' : 'फ़्लैश बंद', 'info', 1400);
+      }
+      function applyVideoTransform() {
+        const flip = state.facingMode === 'user' ? 'scaleX(-1) ' : '';
+        const dz = state.hwZoomSupported ? 1 : state.zoom;
+        video.style.transform = `${flip}scale(${dz.toFixed(2)})`;
+      }
+      async function setZoom(val) {
+        const z = Math.max(Number(zoomSlider.min), Math.min(Number(zoomSlider.max), Number(val)));
+        state.zoom = z; zoomSlider.value = String(z);
+        document.querySelectorAll('.zoom-pill').forEach(p => p.classList.toggle('active', Math.abs(Number(p.dataset.z) - z) < 0.08));
+        if (state.hwZoomSupported && state.track) {
+          try { await state.track.applyConstraints({ advanced: [{ zoom: z }] }); } catch (_) { state.hwZoomSupported = false; }
+        }
+        applyVideoTransform();
+      }
+
+      // Live Pinch-to-Zoom + Tap-to-Focus
+      let pinchStartDist = 0, pinchStartZoom = 1, wasPinching = false;
+      viewFrame.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          wasPinching = true;
+          pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStartZoom = state.zoom;
+        }
+      }, { passive: true });
+      viewFrame.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 10) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          setZoom(pinchStartZoom * (d / pinchStartDist));
+        }
+      }, { passive: true });
+      viewFrame.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0) setTimeout(() => { wasPinching = false; }, 120);
+      });
+
+      viewFrame.addEventListener('pointerdown', async (e) => {
+        if (state.isPreview || !state.stream || wasPinching) return;
+        const rect = viewFrame.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        focusRing.style.left = `${x}px`; focusRing.style.top = `${y}px`; focusRing.classList.add('show');
+        clearTimeout(focusRing._t); focusRing._t = setTimeout(() => focusRing.classList.remove('show'), 700);
+        if (state.track && state.caps.focusMode && state.caps.focusMode.includes('single-shot')) {
+          try {
+            await state.track.applyConstraints({
+              advanced: [{ focusMode: 'single-shot', pointsOfInterest: [{ x: Math.max(0,Math.min(1,x/rect.width)), y: Math.max(0,Math.min(1,y/rect.height)) }] }]
+            });
+          } catch (_) {}
+        }
+      });
+
+      // Live Horizon Level Sensor (#44)
+      window.addEventListener('deviceorientation', (e) => {
+        if (!state.levelOn || state.isPreview) return;
+        const roll = typeof e.gamma === 'number' ? Math.max(-45, Math.min(45, e.gamma)) : 0;
+        levelLine.style.transform = `rotate(${-roll}deg)`;
+        levelLine.classList.toggle('balanced', Math.abs(roll) < 1.8);
+      });
+
+      // QR / Barcode Scanner (#21 — native BarcodeDetector if WebView supports)
+      async function toggleQRScanner() {
+        if (state.qrScanning) { stopQRScanner(); return; }
+        if (!('BarcodeDetector' in window)) {
+          showToast('इस फोन के WebView में बिल्ट-इन QR स्कैन उपलब्ध नहीं है', 'error', 2800);
+          return;
+        }
+        try {
+          const detector = new BarcodeDetector();
+          state.qrScanning = true;
+          $('qrBtn').classList.add('warn');
+          showToast('QR कोड कैमरे के सामने लाएं...', 'info', 2000);
+          const scanLoop = async () => {
+            if (!state.qrScanning || state.isPreview) return;
+            try {
+              if (video.videoWidth > 0) {
+                const codes = await detector.detect(video);
+                if (codes && codes.length) {
+                  const raw = codes[0].rawValue || '';
+                  if (raw) {
+                    $('qrText').textContent = raw;
+                    $('qrBanner').classList.add('show');
+                    playBeep(1000, 0.08, 0.08);
+                    stopQRScanner();
+                    return;
+                  }
+                }
+              }
+            } catch (_) {}
+            state.qrTimer = setTimeout(scanLoop, 380);
+          };
+          scanLoop();
+        } catch (_) {
+          showToast('QR स्कैन शुरू नहीं हो सका', 'error');
+        }
+      }
+      function stopQRScanner() {
+        state.qrScanning = false;
+        clearTimeout(state.qrTimer);
+        $('qrBtn').classList.remove('warn');
+      }
+
+      // Voice Shutter (#46)
+      function toggleVoiceShutter() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('इस डिवाइस/WebView पर Voice Shutter उपलब्ध नहीं है', 'error', 2800);
+          return;
+        }
+        if (state.voiceActive) {
+          state.voiceActive = false;
+          try { state.speechRec && state.speechRec.stop(); } catch (_) {}
+          $('voiceBtn').classList.remove('warn');
+          showToast('Voice Shutter बंद', 'info', 1400);
+          return;
+        }
+        if (isNativeAPK()) {
+          try { window.AndroidGallery.requestAudioPermission(); } catch (_) {}
+        }
+        try {
+          const rec = new SR();
+          rec.continuous = true; rec.interimResults = true; rec.lang = 'hi-IN';
+          rec.onresult = (ev) => {
+            const last = ev.results[ev.results.length - 1][0].transcript.toLowerCase();
+            if (/(click|photo|shoot|cheese|क्लिक|फोटो|फ़ोटो|खींचो)/.test(last) && !state.isPreview && !state.countingDown) {
+              runCaptureSequence();
+            }
+          };
+          rec.onend = () => { if (state.voiceActive) { try { rec.start(); } catch (_) {} } };
+          rec.onerror = () => {
+            state.voiceActive = false; $('voiceBtn').classList.remove('warn');
+            showToast('माइक परमिशन या इंटरनेट नहीं मिला', 'error', 2400);
+          };
+          rec.start();
+          state.speechRec = rec; state.voiceActive = true;
+          $('voiceBtn').classList.add('warn');
+          showToast('बोलें: "क्लिक" या "फोटो"', 'info', 2500);
+        } catch (_) {
+          showToast('Voice Shutter शुरू नहीं हो सका', 'error');
+        }
+      }
+
+      // ---------- Sharpness & Quality Score (#50 & #31) ----------
+      function computeQualityScore(canvasOrImgData) {
+        let imgData;
+        if (canvasOrImgData instanceof ImageData) {
+          imgData = canvasOrImgData;
+        } else {
+          const c = document.createElement('canvas');
+          const k = 240 / Math.max(canvasOrImgData.width, canvasOrImgData.height);
+          c.width = Math.max(8, Math.round(canvasOrImgData.width * k));
+          c.height = Math.max(8, Math.round(canvasOrImgData.height * k));
+          const cx = c.getContext('2d');
+          cx.drawImage(canvasOrImgData, 0, 0, c.width, c.height);
+          imgData = cx.getImageData(0, 0, c.width, c.height);
+        }
+        const { width: w, height: h, data } = imgData;
+        const gray = new Float32Array(w * h);
+        let sumL = 0, darkCnt = 0, brightCnt = 0;
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const l = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+          gray[p] = l; sumL += l;
+          if (l < 18) darkCnt++;
+          if (l > 246) brightCnt++;
+        }
+        const n = w * h;
+        const meanL = sumL / n;
+        let lapSum = 0, lapSq = 0, cnt = 0;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const p = y * w + x;
+            const lap = -4 * gray[p] + gray[p-1] + gray[p+1] + gray[p-w] + gray[p+w];
+            lapSum += lap; lapSq += lap * lap; cnt++;
+          }
+        }
+        const lapMean = lapSum / Math.max(1, cnt);
+        const lapVar = Math.max(0, lapSq / Math.max(1, cnt) - lapMean * lapMean);
+
+        const sharpScore = Math.min(100, (lapVar / 450) * 100);
+        const expPenalty = Math.abs(meanL - 128) * 0.35 + (darkCnt / n) * 45 + (brightCnt / n) * 55;
+        const score = Math.round(Math.max(10, Math.min(99, sharpScore * 0.65 + (100 - expPenalty) * 0.35)));
+        let label = 'साफ़ • बढ़िया';
+        let cls = 'good';
+        if (lapVar < 65) { label = 'हल्की धुंधली'; cls = 'bad'; }
+        else if (meanL < 62) { label = 'अंधेरी है'; cls = 'warn'; }
+        else if (score < 62) { label = 'ठीक-ठाक'; cls = 'warn'; }
+        return { score, lapVar, meanL, label, cls };
+      }
+
+      // ---------- Capture / Burst / ID Card ----------
+      function grabVideoFrameCanvas() {
+        const vw = video.videoWidth, vh = video.videoHeight;
+        if (!vw || !vh) return null;
+        const rect = viewFrame.getBoundingClientRect();
+        const tAsp = (state.aspectMode === 'full' && rect.height > 0) ? rect.width / rect.height : (parseRatio(state.aspectMode) || (vw / vh));
+        const vAsp = vw / vh;
+        let sw, sh;
+        if (vAsp > tAsp) { sh = vh; sw = vh * tAsp; } else { sw = vw; sh = vw / tAsp; }
+        const dz = state.hwZoomSupported ? 1 : state.zoom;
+        sw /= dz; sh /= dz;
+        const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+        const capMax = Math.max(state.maxSaveSize, 1920);
+        let dw = Math.round(sw), dh = Math.round(sh);
+        if (dw > capMax || dh > capMax) { const k = capMax / Math.max(dw, dh); dw = Math.round(dw*k); dh = Math.round(dh*k); }
+        const c = document.createElement('canvas'); c.width = dw; c.height = dh;
+        const cx = c.getContext('2d');
+        if (state.facingMode === 'user' && state.mirrorFront) { cx.translate(dw, 0); cx.scale(-1, 1); }
+        cx.drawImage(video, sx, sy, sw, sh, 0, 0, dw, dh);
+        return c;
+      }
+
+      async function runCaptureSequence() {
+        if (state.countingDown || state.isPreview) return;
+        if (!state.stream || !video.videoWidth) { nativeInput.click(); return; }
+        if (state.timerSec > 0) {
+          state.countingDown = true; countdownOverlay.classList.add('show');
+          for (let s = state.timerSec; s > 0; s--) {
+            countdownOverlay.textContent = String(s); playBeep(720, 0.06, 0.07);
+            await new Promise(r => setTimeout(r, 950));
+          }
+          countdownOverlay.classList.remove('show'); state.countingDown = false;
+        }
+        const useScreen = state.screenFlash && (state.facingMode === 'user' || !state.hwTorchSupported);
+        if (useScreen) { flashOverlay.classList.add('show'); await new Promise(r => setTimeout(r, 340)); }
+
+        let chosenCanvas = null;
+        if (state.burstCount > 1 && state.mode !== 'idcard') {
+          showToast(`Best Take: ${state.burstCount} फोटो खींची जा रही हैं...`, 'info', 2200);
+          let bestIdx = 0, bestVar = -1;
+          for (let i = 0; i < state.burstCount; i++) {
+            const f = grabVideoFrameCanvas();
+            if (f) {
+              const q = computeQualityScore(f);
+              if (q.lapVar > bestVar) { bestVar = q.lapVar; chosenCanvas = f; bestIdx = i + 1; }
+            }
+            if (i < state.burstCount - 1) await new Promise(r => setTimeout(r, 150));
+          }
+          playShutterSound();
+          if (chosenCanvas) showToast(`Best Take: फोटो #${bestIdx} सबसे साफ़ चुनी गई`, 'ok', 2200);
+        } else {
+          chosenCanvas = grabVideoFrameCanvas();
+          playShutterSound();
+        }
+        if (useScreen) setTimeout(() => flashOverlay.classList.remove('show'), 130); else flashEffect(120);
+        if (!chosenCanvas) return;
+
+        // Dual-Side ID Card Workflow (#38)
+        if (state.mode === 'idcard') {
+          if (!state.idFrontCanvas) {
+            state.idFrontCanvas = chosenCanvas;
+            updateIdGuide();
+            showToast('आगे (Front) सेव हुआ — अब पीछे (Back) वाला हिस्सा खींचें', 'info', 3000);
+            return;
+          } else {
+            const stitched = stitchIDCard(state.idFrontCanvas, chosenCanvas);
+            state.idFrontCanvas = null;
+            updateIdGuide();
+            loadCanvasIntoEditor(stitched, state.autoSave);
+            return;
+          }
+        }
+        loadCanvasIntoEditor(chosenCanvas, state.autoSave);
+      }
+
+      function stitchIDCard(front, back) {
+        const pageW = 1400, pad = 64, gap = 54;
+        const maxCardW = pageW - pad * 2;
+        const fit = (c) => {
+          const r = maxCardW / c.width;
+          return { w: maxCardW, h: Math.round(c.height * r) };
+        };
+        const f = fit(front), b = fit(back);
+        const pageH = pad * 2 + f.h + gap + b.h + 90;
+        const out = document.createElement('canvas'); out.width = pageW; out.height = pageH;
+        const ox = out.getContext('2d');
+        ox.fillStyle = '#ffffff'; ox.fillRect(0, 0, pageW, pageH);
+        ox.fillStyle = '#475569'; ox.font = 'bold 28px system-ui, sans-serif';
+        ox.fillText('FRONT', pad, pad - 16);
+        ox.drawImage(front, pad, pad, f.w, f.h);
+        ox.strokeStyle = '#cbd5e1'; ox.lineWidth = 4; ox.strokeRect(pad, pad, f.w, f.h);
+        const y2 = pad + f.h + gap + 36;
+        ox.fillText('BACK', pad, y2 - 16);
+        ox.drawImage(back, pad, y2, b.w, b.h);
+        ox.strokeRect(pad, y2, b.w, b.h);
+        return out;
+      }
+
+      async function decodeFileToCanvas(file, maxDim = 2560) {
+        let bmp;
+        if (typeof createImageBitmap === 'function') {
+          bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        } else {
+          bmp = await new Promise((resolve, reject) => {
+            const img = new Image(), u = URL.createObjectURL(file);
+            img.onload = () => { URL.revokeObjectURL(u); resolve(img); };
+            img.onerror = (e) => { URL.revokeObjectURL(u); reject(e); };
+            img.src = u;
+          });
+        }
+        let w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+        if (w > maxDim || h > maxDim) { const k = maxDim / Math.max(w, h); w = Math.round(w*k); h = Math.round(h*k); }
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+        if (bmp.close) bmp.close();
+        return c;
+      }
+
+      async function loadFileIntoEditor(file, allowAutoSave, forceMode) {
+        if (!file) return;
+        showToast('फोटो खुल रही है...', 'info', 2000);
+        try {
+          const c = await decodeFileToCanvas(file, 2560);
+          if (forceMode && MODE_PRESETS[forceMode]) {
+            state.mode = forceMode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === forceMode));
+          }
+          loadCanvasIntoEditor(c, allowAutoSave);
+        } catch (_) {
+          showToast('फोटो लोड नहीं हो सकी', 'error');
+        }
+      }
+
+      function cloneCanvas(c) {
+        const n = document.createElement('canvas'); n.width = c.width; n.height = c.height;
+        n.getContext('2d').drawImage(c, 0, 0); return n;
+      }
+      function pushUndo() {
+        if (!sourceCanvas) return;
+        undoStack.push(cloneCanvas(sourceCanvas));
+        if (undoStack.length > 4) undoStack.shift();
+      }
+
+      function loadCanvasIntoEditor(canvasSrc, allowAutoSave) {
+        sourceCanvas = canvasSrc;
+        undoStack = [];
+        state.rotation = 0; state.flipH = false; state.cropMode = 'orig';
+        state.splitPos = 0.5; state.compareOn = true; state.holdingOriginal = false; state.zoomInspect = false;
+        previewCanvas.style.transform = '';
+        $('zoomInspectBtn').classList.remove('active');
+        setActiveTool('none');
+        state.dirtyExport = false; dirtyDot.classList.remove('show');
+        $('cropCycleBtn').textContent = '✂ क्रॉप: मूल';
+        $('compareToggleBtn').classList.add('active');
+        enterPreviewUI();
+        rebuildWorkingCanvases();
+        const q = computeQualityScore(rawCanvas);
+        state.lastScore = q;
+        scoreBadge.textContent = `स्कोर ${q.score}/100 • ${q.label}`;
+        scoreBadge.className = `score-badge show ${q.cls}`;
+        if (allowAutoSave) {
+          setTimeout(() => exportAndSave(true, true), 60);
+        }
+      }
+
+      function enterPreviewUI() {
+        state.isPreview = true; stopQRScanner(); closeDrawers();
+        viewFrame.classList.add('hidden'); zoomWrap.classList.add('hidden'); liveFloatTop.classList.add('hidden');
+        fallbackMsg.classList.remove('show'); idGuide.classList.remove('show');
+        previewStage.classList.add('show'); previewTools.classList.add('show');
+        liveControls.classList.add('hidden'); previewActions.classList.add('show');
+      }
+      function exitPreviewUI() {
+        state.isPreview = false; setActiveTool('none'); closeDrawers();
+        previewStage.classList.remove('show'); previewTools.classList.remove('show');
+        previewActions.classList.remove('show'); scoreBadge.classList.remove('show');
+        liveControls.classList.remove('hidden');
+        if (state.stream) {
+          viewFrame.classList.remove('hidden'); zoomWrap.classList.remove('hidden'); liveFloatTop.classList.remove('hidden');
+          applyViewFrameAspect(); updateIdGuide();
+        } else {
+          fallbackMsg.classList.add('show');
+        }
+      }
+
+      function bakeTransformsToSource() {
+        if (!rawCanvas) return;
+        sourceCanvas = cloneCanvas(rawCanvas);
+        state.rotation = 0; state.flipH = false; state.cropMode = 'orig';
+        $('cropCycleBtn').textContent = '✂ क्रॉप: मूल';
+      }
+
+      function rebuildWorkingCanvases() {
+        if (!sourceCanvas) return;
+        const rot = ((state.rotation % 360) + 360) % 360;
+        const sw = sourceCanvas.width, sh = sourceCanvas.height;
+        const rw = (rot === 90 || rot === 270) ? sh : sw;
+        const rh = (rot === 90 || rot === 270) ? sw : sh;
+        const t = document.createElement('canvas'); t.width = rw; t.height = rh;
+        const tx = t.getContext('2d');
+        tx.translate(rw / 2, rh / 2); tx.rotate((rot * Math.PI) / 180);
+        if (state.flipH) tx.scale(-1, 1);
+        tx.drawImage(sourceCanvas, -sw / 2, -sh / 2);
+
+        const tAsp = parseRatio(state.cropMode);
+        let cx = 0, cy = 0, cw = rw, ch = rh;
+        if (tAsp) {
+          if (rw / rh > tAsp) { cw = Math.round(rh * tAsp); cx = Math.round((rw - cw) / 2); }
+          else { ch = Math.round(rw / tAsp); cy = Math.round((rh - ch) / 2); }
+        }
+        rawCanvas = document.createElement('canvas'); rawCanvas.width = cw; rawCanvas.height = ch;
+        rawCanvas.getContext('2d').drawImage(t, cx, cy, cw, ch, 0, 0, cw, ch);
+
+        const MAX_PREV = 960;
+        let pw = cw, ph = ch;
+        if (pw > MAX_PREV || ph > MAX_PREV) { const k = MAX_PREV / Math.max(pw, ph); pw = Math.round(pw*k); ph = Math.round(ph*k); }
+        previewSrcCanvas = document.createElement('canvas'); previewSrcCanvas.width = pw; previewSrcCanvas.height = ph;
+        const psx = previewSrcCanvas.getContext('2d', { willReadFrequently: true });
+        psx.drawImage(rawCanvas, 0, 0, pw, ph);
+        previewSrcImgData = psx.getImageData(0, 0, pw, ph);
+        beforeCanvas.width = pw; beforeCanvas.height = ph;
+        beforeCanvas.getContext('2d').putImageData(previewSrcImgData, 0, 0);
+        afterCanvas.width = pw; afterCanvas.height = ph;
+        previewCanvas.width = pw; previewCanvas.height = ph;
+        renderPreviewClean();
+      }
+
+      function schedulePreviewRender() {
+        clearTimeout(renderTimer);
+        renderTimer = setTimeout(() => { if (state.isPreview && previewSrcImgData) renderPreviewClean(); }, 30);
+      }
+      function renderPreviewClean() {
+        if (!previewSrcImgData) return;
+        const cleaned = runCleanAlgorithm(previewSrcImgData, state.mode, state.adj, state.docBW);
+        const ax = afterCanvas.getContext('2d');
+        ax.putImageData(cleaned, 0, 0);
+        if (state.wmOn) drawWatermark(afterCanvas);
+        compositeSplitPreview();
+      }
+      function compositeSplitPreview() {
+        const w = previewCanvas.width, h = previewCanvas.height;
+        if (!w || !h) return;
+        pCtx.drawImage(afterCanvas, 0, 0);
+        if (state.holdingOriginal || state.activeTool === 'quad') {
+          pCtx.drawImage(beforeCanvas, 0, 0);
+          splitLine.style.display = 'none'; splitHandle.style.display = 'none';
+          labelBefore.style.display = state.holdingOriginal ? 'block' : 'none'; labelAfter.style.display = 'none';
+          return;
+        }
+        if (state.compareOn && state.activeTool === 'none') {
+          const xCut = Math.round(w * state.splitPos);
+          pCtx.save(); pCtx.beginPath(); pCtx.rect(0, 0, xCut, h); pCtx.clip(); pCtx.drawImage(beforeCanvas, 0, 0); pCtx.restore();
+          const pct = (state.splitPos * 100).toFixed(2) + '%';
+          splitLine.style.display = 'block'; splitHandle.style.display = 'flex';
+          splitLine.style.left = pct; splitHandle.style.left = pct;
+          labelBefore.style.display = state.splitPos > 0.14 ? 'block' : 'none';
+          labelAfter.style.display = state.splitPos < 0.86 ? 'block' : 'none';
+        } else {
+          splitLine.style.display = 'none'; splitHandle.style.display = 'none';
+          labelBefore.style.display = 'none'; labelAfter.style.display = 'none';
+        }
+      }
+
+      function drawWatermark(canvas) {
+        const txt = (state.wmText || 'CleanCam Pro').trim();
+        const now = new Date();
+        const dt = now.toLocaleDateString('hi-IN') + ' ' + now.toLocaleTimeString('hi-IN', { hour:'2-digit', minute:'2-digit' });
+        const full = `${txt}  •  ${dt}`;
+        const ctx = canvas.getContext('2d');
+        const fs = Math.max(12, Math.round(Math.min(canvas.width, canvas.height) * 0.028));
+        ctx.save();
+        ctx.font = `700 ${fs}px system-ui, sans-serif`;
+        const pad = Math.round(fs * 0.8);
+        const tw = ctx.measureText(full).width;
+        let x = canvas.width - tw - pad * 1.4, y = canvas.height - pad;
+        if (state.wmPos === 'bl') { x = pad; y = canvas.height - pad; }
+        else if (state.wmPos === 'tr') { x = canvas.width - tw - pad * 1.4; y = pad + fs; }
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.fillRect(x - fs * 0.4, y - fs, tw + fs * 0.8, fs * 1.38);
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillText(full, x, y);
+        ctx.restore();
+      }
+
+      // ---------- Interactive Preview Tools (Split, Quad Crop, Blur Brush, Red-Eye, Color Pop) ----------
+      function setActiveTool(tool) {
+        state.activeTool = tool;
+        quadOverlay.classList.toggle('show', tool === 'quad');
+        quadBar.classList.toggle('show', tool === 'quad');
+        toolBar.classList.toggle('show', tool === 'blur' || tool === 'redeye' || tool === 'pop');
+        ['quadCropBtn','blurBrushBtn','redEyeBtn'].forEach(id => $(id).classList.remove('active'));
+        if (tool === 'quad') {
+          bakeTransformsToSource(); rebuildWorkingCanvases();
+          state.corners = [{x:0.08,y:0.08},{x:0.92,y:0.08},{x:0.92,y:0.92},{x:0.08,y:0.92}];
+          $('quadCropBtn').classList.add('active');
+          setTimeout(positionQuadHandles, 20);
+        } else if (tool === 'blur') {
+          bakeTransformsToSource(); rebuildWorkingCanvases();
+          $('blurBrushBtn').classList.add('active');
+          toolHint.textContent = 'चेहरे या नंबर पर उंगली घुमाएं';
+        } else if (tool === 'redeye') {
+          bakeTransformsToSource(); rebuildWorkingCanvases();
+          $('redEyeBtn').classList.add('active');
+          toolHint.textContent = 'लाल आंख पर टैप करें';
+        } else if (tool === 'pop') {
+          toolHint.textContent = 'जिस रंग को रंगीन रखना है उस पर टैप करें';
+        }
+        compositeSplitPreview();
+      }
+
+      function positionQuadHandles() {
+        const w = quadOverlay.clientWidth || previewCanvas.clientWidth;
+        const h = quadOverlay.clientHeight || previewCanvas.clientHeight;
+        if (!w || !h) return;
+        const pts = state.corners.map((c, idx) => {
+          const px = c.x * w, py = c.y * h;
+          const el = $('qh' + idx);
+          el.style.left = px + 'px'; el.style.top = py + 'px';
+          return `${px.toFixed(1)},${py.toFixed(1)}`;
+        });
+        quadPoly.setAttribute('points', pts.join(' '));
+      }
+
+      let dragQuadIdx = -1;
+      [0,1,2,3].forEach(idx => {
+        const el = $('qh' + idx);
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation(); dragQuadIdx = idx; el.setPointerCapture(e.pointerId);
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (dragQuadIdx !== idx) return;
+          const r = quadOverlay.getBoundingClientRect();
+          state.corners[idx].x = Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width));
+          state.corners[idx].y = Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / r.height));
+          positionQuadHandles();
+        });
+        el.addEventListener('pointerup', () => { dragQuadIdx = -1; });
+      });
+
+      // Exact 3x3 Homography Solver for Perspective Warp (#18)
+      function solveHomography(srcPts, dstPts) {
+        // Maps dst (u,v) -> src (x,y)
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+          const u = dstPts[i].x, v = dstPts[i].y, x = srcPts[i].x, y = srcPts[i].y;
+          A.push([u, v, 1, 0, 0, 0, -u*x, -v*x]); b.push(x);
+          A.push([0, 0, 0, u, v, 1, -u*y, -v*y]); b.push(y);
+        }
+        const n = 8;
+        for (let col = 0; col < n; col++) {
+          let maxR = col;
+          for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[maxR][col])) maxR = r;
+          [A[col], A[maxR]] = [A[maxR], A[col]];
+          [b[col], b[maxR]] = [b[maxR], b[col]];
+          const piv = A[col][col];
+          if (Math.abs(piv) < 1e-10) return null;
+          for (let j = col; j < n; j++) A[col][j] /= piv;
+          b[col] /= piv;
+          for (let r = 0; r < n; r++) {
+            if (r === col) continue;
+            const factor = A[r][col];
+            for (let j = col; j < n; j++) A[r][j] -= factor * A[col][j];
+            b[r] -= factor * b[col];
+          }
+        }
+        return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
+      }
+
+      function applyPerspectiveWarp() {
+        if (!sourceCanvas) return;
+        pushUndo();
+        const sw = sourceCanvas.width, sh = sourceCanvas.height;
+        const srcPts = state.corners.map(c => ({ x: c.x * sw, y: c.y * sh }));
+        const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        let outW = Math.round(Math.max(dist(srcPts[0], srcPts[1]), dist(srcPts[3], srcPts[2])));
+        let outH = Math.round(Math.max(dist(srcPts[0], srcPts[3]), dist(srcPts[1], srcPts[2])));
+        outW = Math.max(120, outW); outH = Math.max(120, outH);
+        const MAX_DIM = 2200;
+        if (outW > MAX_DIM || outH > MAX_DIM) { const k = MAX_DIM / Math.max(outW, outH); outW = Math.round(outW*k); outH = Math.round(outH*k); }
+        const dstPts = [{x:0,y:0},{x:outW-1,y:0},{x:outW-1,y:outH-1},{x:0,y:outH-1}];
+        const H = solveHomography(srcPts, dstPts);
+        if (!H) { showToast('कोने सही नहीं चुने गए', 'error'); return; }
+
+        const srcData = sourceCanvas.getContext('2d').getImageData(0, 0, sw, sh).data;
+        const outCanvas = document.createElement('canvas'); outCanvas.width = outW; outCanvas.height = outH;
+        const oCtx = outCanvas.getContext('2d');
+        const outImg = oCtx.createImageData(outW, outH);
+        const dst = outImg.data;
+        for (let v = 0; v < outH; v++) {
+          for (let u = 0; u < outW; u++) {
+            const den = H[6]*u + H[7]*v + 1;
+            const sx = (H[0]*u + H[1]*v + H[2]) / den;
+            const sy = (H[3]*u + H[4]*v + H[5]) / den;
+            const ix = Math.floor(sx), iy = Math.floor(sy);
+            const oi = (v * outW + u) * 4;
+            if (ix >= 0 && ix < sw - 1 && iy >= 0 && iy < sh - 1) {
+              const fx = sx - ix, fy = sy - iy;
+              const i00 = (iy*sw + ix)*4, i10 = i00 + 4, i01 = i00 + sw*4, i11 = i01 + 4;
+              for (let c = 0; c < 3; c++) {
+                const top = srcData[i00+c]*(1-fx) + srcData[i10+c]*fx;
+                const bot = srcData[i01+c]*(1-fx) + srcData[i11+c]*fx;
+                dst[oi+c] = top*(1-fy) + bot*fy;
+              }
+              dst[oi+3] = 255;
+            } else {
+              dst[oi]=255; dst[oi+1]=255; dst[oi+2]=255; dst[oi+3]=255;
+            }
+          }
+        }
+        oCtx.putImageData(outImg, 0, 0);
+        sourceCanvas = outCanvas;
+        setActiveTool('none'); markEdited(); rebuildWorkingCanvases();
+        showToast('कागज़ सीधा कर दिया गया');
+      }
+
+      // Pointer handling on preview canvas (Split Slider / Blur Brush / Red-Eye / Color Pop)
+      let draggingSplit = false, paintingBlur = false;
+      function getCanvasPoint(clientX, clientY) {
+        const r = previewCanvas.getBoundingClientRect();
+        return {
+          nx: Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width))),
+          ny: Math.max(0, Math.min(1, (clientY - r.top) / Math.max(1, r.height)))
+        };
+      }
+      function applyPrivacyMosaicAt(nx, ny) {
+        if (!sourceCanvas) return;
+        const sw = sourceCanvas.width, sh = sourceCanvas.height;
+        const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+        const rad = Math.max(12, Math.round((state.brushSize / 500) * Math.max(sw, sh)));
+        const cx = Math.round(nx * sw), cy = Math.round(ny * sh);
+        const x0 = Math.max(0, cx - rad), y0 = Math.max(0, cy - rad);
+        const w = Math.min(sw, cx + rad) - x0, h = Math.min(sh, cy + rad) - y0;
+        if (w <= 2 || h <= 2) return;
+        const img = ctx.getImageData(x0, y0, w, h);
+        const d = img.data;
+        const cell = Math.max(8, Math.round(rad * 0.4));
+        for (let by = 0; by < h; by += cell) {
+          for (let bx = 0; bx < w; bx += cell) {
+            const dx = (x0 + bx + cell/2) - cx, dy = (y0 + by + cell/2) - cy;
+            if (dx*dx + dy*dy > rad*rad) continue;
+            let sr=0, sg=0, sb=0, cnt=0;
+            for (let y = by; y < Math.min(h, by+cell); y++) {
+              for (let x = bx; x < Math.min(w, bx+cell); x++) {
+                const i = (y*w + x)*4; sr+=d[i]; sg+=d[i+1]; sb+=d[i+2]; cnt++;
+              }
+            }
+            if (!cnt) continue;
+            sr/=cnt; sg/=cnt; sb/=cnt;
+            for (let y = by; y < Math.min(h, by+cell); y++) {
+              for (let x = bx; x < Math.min(w, bx+cell); x++) {
+                const i = (y*w + x)*4; d[i]=sr; d[i+1]=sg; d[i+2]=sb;
+              }
+            }
+          }
+        }
+        ctx.putImageData(img, x0, y0);
+        // Fast live feedback directly on previewSrcCanvas & afterCanvas
+        markEdited();
+        rebuildWorkingCanvases();
+      }
+      function applyRedEyeAt(nx, ny) {
+        if (!sourceCanvas) return;
+        pushUndo();
+        const sw = sourceCanvas.width, sh = sourceCanvas.height;
+        const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+        const rad = Math.max(10, Math.round(Math.min(sw, sh) * 0.032));
+        const cx = Math.round(nx * sw), cy = Math.round(ny * sh);
+        const x0 = Math.max(0, cx - rad), y0 = Math.max(0, cy - rad);
+        const w = Math.min(sw, cx + rad) - x0, h = Math.min(sh, cy + rad) - y0;
+        if (w <= 1 || h <= 1) return;
+        const img = ctx.getImageData(x0, y0, w, h);
+        const d = img.data;
+        let fixed = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const dx = (x0+x)-cx, dy = (y0+y)-cy;
+            if (dx*dx + dy*dy > rad*rad) continue;
+            const i = (y*w + x)*4;
+            const r = d[i], g = d[i+1], b = d[i+2];
+            const redIntensity = r / Math.max(1, (g + b) * 0.5);
+            if (r > 70 && redIntensity > 1.38) {
+              const target = Math.min(r, (g + b) * 0.52);
+              d[i] = target; d[i+1] = g * 0.92; d[i+2] = b * 0.92;
+              fixed++;
+            }
+          }
+        }
+        ctx.putImageData(img, x0, y0);
+        markEdited(); rebuildWorkingCanvases();
+        showToast(fixed > 0 ? 'रेड-आई हल्का ठीक हुआ' : 'इस हिस्से में लाल आंख नहीं मिली', fixed > 0 ? 'ok' : 'info', 1500);
+      }
+      function pickColorPopAt(nx, ny) {
+        if (!previewSrcImgData) return;
+        const x = Math.min(previewSrcImgData.width - 1, Math.round(nx * previewSrcImgData.width));
+        const y = Math.min(previewSrcImgData.height - 1, Math.round(ny * previewSrcImgData.height));
+        const i = (y * previewSrcImgData.width + x) * 4;
+        const hsv = rgbToHsv(previewSrcImgData.data[i], previewSrcImgData.data[i+1], previewSrcImgData.data[i+2]);
+        state.popHue = hsv.h;
+        markEdited(); renderPreviewClean();
+        showToast('रंग चुन लिया गया', 'ok', 1200);
+      }
+
+      canvasWrap.addEventListener('pointerdown', (e) => {
+        if (!state.isPreview || state.activeTool === 'quad') return;
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+        if (state.activeTool === 'blur') {
+          pushUndo(); paintingBlur = true; canvasWrap.setPointerCapture(e.pointerId);
+          applyPrivacyMosaicAt(pt.nx, pt.ny);
+        } else if (state.activeTool === 'redeye') {
+          applyRedEyeAt(pt.nx, pt.ny);
+        } else if (state.activeTool === 'pop') {
+          pickColorPopAt(pt.nx, pt.ny);
+        } else if (state.compareOn) {
+          draggingSplit = true; canvasWrap.setPointerCapture(e.pointerId);
+          state.splitPos = Math.max(0.03, Math.min(0.97, pt.nx)); compositeSplitPreview();
+        }
+      });
+      canvasWrap.addEventListener('pointermove', (e) => {
+        if (!state.isPreview) return;
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+        if (paintingBlur) applyPrivacyMosaicAt(pt.nx, pt.ny);
+        else if (draggingSplit) { state.splitPos = Math.max(0.03, Math.min(0.97, pt.nx)); compositeSplitPreview(); }
+      });
+      canvasWrap.addEventListener('pointerup', () => { draggingSplit = false; paintingBlur = false; });
+      canvasWrap.addEventListener('pointercancel', () => { draggingSplit = false; paintingBlur = false; });
+
+      // ============================================================
+      // Image Processing Engine (v3 — 100% On-Device)
+      // ============================================================
+      const clamp255 = (v) => v < 0 ? 0 : (v > 255 ? 255 : v);
+      function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r,g,b), min = Math.min(r,g,b), d = max - min;
+        let h = 0;
+        if (d !== 0) {
+          if (max === r) h = ((g - b) / d) % 6;
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60; if (h < 0) h += 360;
+        }
+        return { h, s: max === 0 ? 0 : d / max, v: max };
+      }
+
+      function edgePreservingDenoise(src, w, h, strength) {
+        const thr = 12 + strength * 0.56;
+        const passes = strength >= 56 ? 2 : 1;
+        let cur = new Uint8ClampedArray(src);
+        let out = new Uint8ClampedArray(src.length);
+        for (let pass = 0; pass < passes; pass++) {
+          const step = pass === 1 ? 2 : 1;
+          for (let y = 0; y < h; y++) {
+            const yu = Math.max(0, y - step), yd = Math.min(h - 1, y + step);
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const cr = cur[i], cg = cur[i+1], cb = cur[i+2];
+              const cl = 0.299*cr + 0.587*cg + 0.114*cb;
+              let sr = cr * 2, sg = cg * 2, sb = cb * 2, ws = 2;
+              const xl = Math.max(0, x - step), xr = Math.min(w - 1, x + step);
+              const nbs = [(yu*w+x)*4, (yd*w+x)*4, (y*w+xl)*4, (y*w+xr)*4];
+              for (let k = 0; k < 4; k++) {
+                const ni = nbs[k];
+                const nl = 0.299*cur[ni] + 0.587*cur[ni+1] + 0.114*cur[ni+2];
+                const diff = Math.abs(nl - cl);
+                if (diff < thr) {
+                  const wt = 1 - diff / thr;
+                  sr += cur[ni]*wt; sg += cur[ni+1]*wt; sb += cur[ni+2]*wt; ws += wt;
+                }
+              }
+              out[i]=sr/ws; out[i+1]=sg/ws; out[i+2]=sb/ws; out[i+3]=255;
+            }
+          }
+          if (pass === 0 && passes === 2) cur.set(out);
+        }
+        return out;
+      }
+
+      function buildDocGrid(data, w, h) {
+        const gw = Math.max(8, Math.min(28, Math.round(w / 28)));
+        const gh = Math.max(8, Math.min(28, Math.round(h / 28)));
+        const gR = new Float32Array(gw*gh), gG = new Float32Array(gw*gh), gB = new Float32Array(gw*gh);
+        const cW = w/gw, cH = h/gh, smp = [];
+        for (let gy = 0; gy < gh; gy++) {
+          const y0 = Math.floor(gy*cH), y1 = Math.min(h-1, Math.floor((gy+1)*cH));
+          for (let gx = 0; gx < gw; gx++) {
+            const x0 = Math.floor(gx*cW), x1 = Math.min(w-1, Math.floor((gx+1)*cW));
+            smp.length = 0;
+            const sx = Math.max(1, Math.floor((x1-x0)/4)), sy = Math.max(1, Math.floor((y1-y0)/4));
+            for (let y=y0; y<=y1; y+=sy) for (let x=x0; x<=x1; x+=sx) {
+              const i=(y*w+x)*4;
+              smp.push({ l: 0.299*data[i]+0.587*data[i+1]+0.114*data[i+2], r: data[i], g: data[i+1], b: data[i+2] });
+            }
+            if (!smp.length) { gR[gy*gw+gx]=gG[gy*gw+gx]=gB[gy*gw+gx]=240; continue; }
+            smp.sort((a,b)=>a.l-b.l);
+            const p = smp[Math.min(smp.length-1, Math.floor(smp.length*0.84))];
+            gR[gy*gw+gx]=Math.max(65,p.r); gG[gy*gw+gx]=Math.max(65,p.g); gB[gy*gw+gx]=Math.max(65,p.b);
+          }
+        }
+        const smooth = (arr) => {
+          const tmp = new Float32Array(gw*gh);
+          for (let p=0; p<2; p++) {
+            const s = p===0 ? arr : tmp, d = p===0 ? tmp : arr;
+            for (let y=0; y<gh; y++) for (let x=0; x<gw; x++) {
+              let sum=0, cnt=0;
+              for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) {
+                const ny=y+dy, nx=x+dx;
+                if (ny>=0 && ny<gh && nx>=0 && nx<gw) { sum+=s[ny*gw+nx]; cnt++; }
+              }
+              d[y*gw+x]=sum/cnt;
+            }
+          }
+        };
+        smooth(gR); smooth(gG); smooth(gB);
+        return { gR, gG, gB, gw, gh };
+      }
+
+      function applySketchEffect(src, w, h) {
+        const g = new Float32Array(w*h);
+        for (let i=0, p=0; i<src.length; i+=4, p++) g[p] = 0.299*src[i] + 0.587*src[i+1] + 0.114*src[i+2];
+        const out = new Uint8ClampedArray(src.length);
+        for (let y=1; y<h-1; y++) {
+          for (let x=1; x<w-1; x++) {
+            const p = y*w+x;
+            const gx = -g[p-w-1] + g[p-w+1] - 2*g[p-1] + 2*g[p+1] - g[p+w-1] + g[p+w+1];
+            const gy = -g[p-w-1] - 2*g[p-w] - g[p-w+1] + g[p+w-1] + 2*g[p+w] + g[p+w+1];
+            const mag = Math.min(255, Math.hypot(gx, gy) * 1.15);
+            const v = clamp255(255 - mag * 1.1);
+            const idx = p * 4;
+            out[idx]=out[idx+1]=out[idx+2]=v; out[idx+3]=255;
+          }
+        }
+        return new ImageData(out, w, h);
+      }
+
+      function applyCartoonEffect(src, w, h) {
+        const sm = edgePreservingDenoise(src, w, h, 72);
+        const out = new Uint8ClampedArray(sm.length);
+        const levels = 7;
+        for (let y=0; y<h; y++) {
+          for (let x=0; x<w; x++) {
+            const p = y*w+x, i = p*4;
+            const r = Math.round((sm[i]/255)*(levels-1))/(levels-1)*255;
+            const g = Math.round((sm[i+1]/255)*(levels-1))/(levels-1)*255;
+            const b = Math.round((sm[i+2]/255)*(levels-1))/(levels-1)*255;
+            let edge = 0;
+            if (x>0 && y>0 && x<w-1 && y<h-1) {
+              const l0 = 0.299*sm[i]+0.587*sm[i+1]+0.114*sm[i+2];
+              const lx = 0.299*sm[i+4]+0.587*sm[i+5]+0.114*sm[i+6];
+              const ly = 0.299*sm[i+w*4]+0.587*sm[i+w*4+1]+0.114*sm[i+w*4+2];
+              edge = (Math.abs(l0-lx) + Math.abs(l0-ly)) > 24 ? 1 : 0;
+            }
+            if (edge) { out[i]=18; out[i+1]=18; out[i+2]=22; }
+            else { out[i]=clamp255(r*1.05); out[i+1]=clamp255(g*1.05); out[i+2]=clamp255(b*1.05); }
+            out[i+3]=255;
+          }
+        }
+        return new ImageData(out, w, h);
+      }
+
+      function runCleanAlgorithm(imgData, modeName, adj, docBW) {
+        const preset = MODE_PRESETS[modeName] || MODE_PRESETS.auto;
+        const w = imgData.width, h = imgData.height, len = imgData.data.length;
+
+        const hasAdj = Object.values(adj).some(v => v !== 0);
+        if (preset.pass && !hasAdj) {
+          return new ImageData(new Uint8ClampedArray(imgData.data), w, h);
+        }
+        if (preset.sketch) return applySketchEffect(imgData.data, w, h);
+        if (preset.cartoon) return applyCartoonEffect(imgData.data, w, h);
+
+        const baseDen = preset.pass ? 0 : preset.denoise;
+        const baseShp = preset.pass ? 0 : preset.sharpness;
+        const denoiseAmt = Math.max(0, Math.min(100, baseDen + adj.denoise * 1.1 + (preset.smooth || 0) * 0.7 + adj.smooth * 1.1));
+        const sharpAmt = Math.max(0, Math.min(100, baseShp + adj.sharpness * 1.1 - adj.smooth * 0.25));
+        const brightShift = ((preset.brightness || 0) + adj.brightness) * 1.45;
+        const contrastAmt = Math.max(-40, Math.min(60, (preset.contrast || 0) + adj.contrast + (preset.dehaze || 0)*0.4 + adj.dehaze*0.6));
+        const shadowAmt = Math.max(-0.4, Math.min(0.85, ((preset.shadows || 0) + adj.shadows) / 65));
+        const highAmt = Math.max(-0.4, Math.min(0.85, ((preset.highlights || 0) + adj.highlights) / 65));
+        const vibAmt = Math.max(-1.0, Math.min(0.95, ((preset.vibrance || 0) + adj.vibrance) / 65));
+        const warmShift = adj.warmth * 0.85;
+        const tintShift = adj.tint * 0.65;
+        const dehazeCut = ((preset.dehaze || 0) + adj.dehaze) * 0.55;
+        const wbStrength = preset.pass ? 0 : (preset.wb || 0);
+
+        let work = denoiseAmt >= 6 ? edgePreservingDenoise(imgData.data, w, h, denoiseAmt) : new Uint8ClampedArray(imgData.data);
+
+        // Document / Whiteboard illumination flattening (#27/#39)
+        if (preset.doc) {
+          const { gR, gG, gB, gw, gh } = buildDocGrid(work, w, h);
+          const dW = Math.max(1, w-1), dH = Math.max(1, h-1);
+          for (let y=0; y<h; y++) {
+            const fy = (y/dH)*(gh-1), y0 = Math.floor(fy), y1 = Math.min(gh-1,y0+1), ty = fy-y0;
+            for (let x=0; x<w; x++) {
+              const fx = (x/dW)*(gw-1), x0 = Math.floor(fx), x1 = Math.min(gw-1,x0+1), tx = fx-x0;
+              const i00=y0*gw+x0, i10=y0*gw+x1, i01=y1*gw+x0, i11=y1*gw+x1;
+              const br=(gR[i00]*(1-tx)+gR[i10]*tx)*(1-ty)+(gR[i01]*(1-tx)+gR[i11]*tx)*ty;
+              const bg=(gG[i00]*(1-tx)+gG[i10]*tx)*(1-ty)+(gG[i01]*(1-tx)+gG[i11]*tx)*ty;
+              const bb=(gB[i00]*(1-tx)+gB[i10]*tx)*(1-ty)+(gB[i01]*(1-tx)+gB[i11]*tx)*ty;
+              const idx=(y*w+x)*4;
+              const targetW = preset.board ? 252 : 246;
+              let nr=(work[idx]/br)*targetW, ng=(work[idx+1]/bg)*targetW, nb=(work[idx+2]/bb)*targetW;
+              if (docBW) {
+                let lum = 0.299*nr + 0.587*ng + 0.114*nb;
+                lum = lum > (preset.board ? 185 : 196) ? 255 : (lum < 92 ? lum*0.38 : ((lum-92)/104)*235+20);
+                nr=ng=nb=lum;
+              } else {
+                const lum = 0.299*nr + 0.587*ng + 0.114*nb;
+                const cut = preset.board ? 202 : 216;
+                if (lum > cut) {
+                  const bl = Math.min(1, (lum - cut) / 26);
+                  nr = nr*(1-bl)+255*bl; ng = ng*(1-bl)+255*bl; nb = nb*(1-bl)+255*bl;
+                }
+              }
+              work[idx]=clamp255(nr); work[idx+1]=clamp255(ng); work[idx+2]=clamp255(nb);
+            }
+          }
+        }
+
+        const hist = new Uint32Array(256);
+        let sR=0, sG=0, sB=0, wbN=0;
+        const stepB = Math.max(4, Math.floor(len / (4 * 9000)) * 4);
+        for (let i=0; i<len; i+=stepB) {
+          const r=work[i], g=work[i+1], b=work[i+2];
+          const l = Math.round(0.299*r + 0.587*g + 0.114*b);
+          hist[l]++;
+          if (l > 38 && l < 218) { sR+=r; sG+=g; sB+=b; wbN++; }
+        }
+        let wbR=1, wbG=1, wbB=1;
+        if (!preset.doc && wbN > 50 && wbStrength > 0) {
+          const aR=sR/wbN, aG=sG/wbN, aB=sB/wbN, aGr=(aR+aG+aB)/3;
+          const mR=Math.max(0.86,Math.min(1.16,aGr/Math.max(1,aR)));
+          const mG=Math.max(0.86,Math.min(1.16,aGr/Math.max(1,aG)));
+          const mB=Math.max(0.86,Math.min(1.16,aGr/Math.max(1,aB)));
+          wbR=1+(mR-1)*wbStrength; wbG=1+(mG-1)*wbStrength; wbB=1+(mB-1)*wbStrength;
+        }
+        let tot=0; for (let i=0;i<256;i++) tot+=hist[i];
+        let low=0, high=255, acc=0;
+        for (let i=0;i<256;i++) { acc+=hist[i]; if (acc>=tot*0.01) { low=i; break; } }
+        acc=0;
+        for (let i=255;i>=0;i--) { acc+=hist[i]; if (acc>=tot*0.01) { high=i; break; } }
+        const lvLow = Math.max(low, dehazeCut);
+        const safeR = Math.max(45, high - lvLow);
+        const autoGain = Math.min(1.6, 255 / safeR);
+        const lvBlend = preset.pass ? 0 : (preset.levelsBlend || 0);
+        const cF = contrastAmt / 100;
+
+        const tonal = new Uint8ClampedArray(len);
+        for (let i=0; i<len; i+=4) {
+          let r = work[i]*wbR + brightShift + warmShift;
+          let g = work[i+1]*wbG + brightShift - tintShift*0.5;
+          let b = work[i+2]*wbB + brightShift - warmShift + tintShift*0.5;
+
+          if ((!preset.doc && lvBlend > 0) || dehazeCut > 1) {
+            const bl = Math.max(lvBlend, Math.min(0.6, dehazeCut / 55));
+            const lr=(r-lvLow)*autoGain, lg=(g-lvLow)*autoGain, lb=(b-lvLow)*autoGain;
+            r=r*(1-bl)+lr*bl; g=g*(1-bl)+lg*bl; b=b*(1-bl)+lb*bl;
+          }
+          r=clamp255(r); g=clamp255(g); b=clamp255(b);
+
+          const L = (0.299*r + 0.587*g + 0.114*b)/255;
+          let dL = 0;
+          if (shadowAmt !== 0) dL += shadowAmt*(1-L)*(1-L)*(0.22+0.78*Math.min(1,L*4.5))*0.42;
+          if (highAmt !== 0 && L > 0.45) { const t=(L-0.45)/0.55; dL -= highAmt*t*t*0.34; }
+          if (dL !== 0 && L > 0.005) {
+            const mult = Math.max(0.55, Math.min(2.15, (L+dL)/L));
+            r*=mult; g*=mult; b*=mult;
+          }
+          if (cF !== 0) {
+            const applyS = (x) => { const xc=Math.max(0,Math.min(1,x)); const s=xc*xc*(3-2*xc); return (xc*(1-cF)+s*cF)*255; };
+            r=applyS(r/255); g=applyS(g/255); b=applyS(b/255);
+          }
+          // Selective Color Pop (#43)
+          if (preset.pop) {
+            const hsv = rgbToHsv(clamp255(r), clamp255(g), clamp255(b));
+            let dh = Math.abs(hsv.h - state.popHue);
+            if (dh > 180) dh = 360 - dh;
+            if (!(hsv.s >= state.popSatMin && dh <= state.popTol)) {
+              const gray = 0.299*r + 0.587*g + 0.114*b;
+              r = g = b = gray;
+            }
+          } else if (!(preset.doc && docBW) && vibAmt !== 0) {
+            const maxC = Math.max(r,g,b), minC = Math.min(r,g,b);
+            const sat = maxC > 0 ? (maxC-minC)/maxC : 0;
+            const boost = 1 + vibAmt*(1 - sat*0.75);
+            const gray = 0.299*r + 0.587*g + 0.114*b;
+            r=gray+(r-gray)*boost; g=gray+(g-gray)*boost; b=gray+(b-gray)*boost;
+          }
+          tonal[i]=clamp255(r); tonal[i+1]=clamp255(g); tonal[i+2]=clamp255(b); tonal[i+3]=255;
+        }
+
+        if (sharpAmt < 3) return new ImageData(tonal, w, h);
+        const out = new Uint8ClampedArray(tonal);
+        const sGain = (sharpAmt/100)*1.15;
+        const cor = preset.coring || 4.8;
+        for (let y=1; y<h-1; y++) {
+          const row = y*w;
+          for (let x=1; x<w-1; x++) {
+            const i=(row+x)*4, u=i-w*4, dn=i+w*4, lt=i-4, rt=i+4;
+            for (let c=0; c<3; c++) {
+              const cur = tonal[i+c];
+              const avg = (tonal[u+c]+tonal[dn+c]+tonal[lt+c]+tonal[rt+c])*0.25;
+              const diff = cur - avg, ad = Math.abs(diff);
+              if (ad > cor) {
+                const del = (diff > 0 ? 1 : -1)*Math.min(34, (ad - cor)*sGain);
+                out[i+c] = clamp255(cur + del);
+              }
+            }
+          }
+        }
+        return new ImageData(out, w, h);
+      }
+
+      // ---------- Export, Native APK Gallery Bridge & Batch ----------
+      function buildExportBlob(srcCanvas, modeName, callback) {
+        if (!srcCanvas) { callback(null); return; }
+        let ew = srcCanvas.width, eh = srcCanvas.height;
+        const lim = state.maxSaveSize;
+        if (ew > lim || eh > lim) { const k = lim / Math.max(ew, eh); ew = Math.round(ew*k); eh = Math.round(eh*k); }
+        const out = document.createElement('canvas'); out.width = ew; out.height = eh;
+        const ox = out.getContext('2d', { willReadFrequently: true });
+        ox.drawImage(srcCanvas, 0, 0, ew, eh);
+        const cleaned = runCleanAlgorithm(ox.getImageData(0, 0, ew, eh), modeName, state.adj, state.docBW);
+        ox.putImageData(cleaned, 0, 0);
+        if (state.wmOn) drawWatermark(out);
+        out.toBlob((blob) => callback(blob, out), 'image/jpeg', state.jpegQ / 100);
+      }
+
+      function blobToDataUrl(blob) {
+        return new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.onerror = rej;
+          fr.readAsDataURL(blob);
+        });
+      }
+
+      async function saveBlobToDevice(blob, fileName) {
+        if (isNativeAPK()) {
+          try {
+            const dUrl = await blobToDataUrl(blob);
+            const resp = window.AndroidGallery.saveImage(dUrl, fileName);
+            if (typeof resp === 'string' && resp.startsWith('OK:')) return 'DCIM/CleanCam';
+            throw new Error(resp || 'failed');
+          } catch (e) {
+            return null;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 6000);
+        return 'Downloads';
+      }
+
+      function makeAutoFileName(prefixOverride) {
+        const preset = MODE_PRESETS[state.mode] || MODE_PRESETS.auto;
+        const pre = prefixOverride || preset.prefix || 'Clean';
+        const stamp = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
+        return `${pre}_${stamp}.jpg`;
+      }
+
+      function exportAndSave(triggerSave, addToHist) {
+        if (!rawCanvas) return;
+        showToast('फ़ुल-क्वालिटी तैयार हो रही है...', 'info', 2500);
+        setTimeout(() => {
+          buildExportBlob(rawCanvas, state.mode, async (blob, expCanvas) => {
+            if (!blob) { showToast('सेव में दिक्कत आई', 'error'); return; }
+            const fileName = makeAutoFileName();
+            state.lastBlob = blob; state.lastFileName = fileName;
+            state.dirtyExport = false; dirtyDot.classList.remove('show');
+            if (addToHist) await saveToHistoryDB(blob, fileName, expCanvas, MODE_PRESETS[state.mode].label, state.lastScore);
+            if (triggerSave) {
+              const dest = await saveBlobToDevice(blob, fileName);
+              if (dest) showToast(`सेव हो गई → ${dest} ✅`);
+              else showToast('सेव करने की परमिशन नहीं मिली', 'error');
+            }
+          });
+        }, 25);
+      }
+
+      async function shareCurrent() {
+        if (!rawCanvas) return;
+        const doShare = async (blob, fileName) => {
+          if (isNativeAPK()) {
+            try {
+              const dUrl = await blobToDataUrl(blob);
+              if (window.AndroidGallery.shareImage(dUrl, fileName)) return;
+            } catch (_) {}
+          }
+          const file = new File([blob], fileName, { type: 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: 'CleanCam Pro' }); return; } catch (_) {}
+          }
+          const dest = await saveBlobToDevice(blob, fileName);
+          showToast(dest ? `${dest} में सेव की गई — गैलरी से शेयर करें` : 'शेयर उपलब्ध नहीं', 'info', 2500);
+        };
+        if (!state.dirtyExport && state.lastBlob) { doShare(state.lastBlob, state.lastFileName); return; }
+        showToast('शेयर के लिए तैयार हो रही है...', 'info', 2000);
+        buildExportBlob(rawCanvas, state.mode, (blob) => {
+          if (!blob) return;
+          const fn = makeAutoFileName();
+          state.lastBlob = blob; state.lastFileName = fn;
+          doShare(blob, fn);
+        });
+      }
+
+      async function runBatchClean(files) {
+        if (!files || !files.length) return;
+        closeDrawers();
+        $('batchProgress').classList.add('show');
+        const total = files.length;
+        const activeMode = state.mode === 'original' ? 'auto' : state.mode;
+        let saved = 0;
+        for (let i = 0; i < total; i++) {
+          $('batchCountText').textContent = `${i + 1} / ${total}`;
+          $('batchFill').style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+          try {
+            const c = await decodeFileToCanvas(files[i], state.maxSaveSize);
+            await new Promise((resolve) => {
+              buildExportBlob(c, activeMode, async (blob, expCanvas) => {
+                if (blob) {
+                  const fn = makeAutoFileName(`Batch_${i + 1}`);
+                  const dest = await saveBlobToDevice(blob, fn);
+                  if (dest) saved++;
+                  await saveToHistoryDB(blob, fn, expCanvas, 'Batch', null);
+                }
+                resolve();
+              });
+            });
+          } catch (_) {}
+          await new Promise(r => setTimeout(r, 120));
+        }
+        $('batchProgress').classList.remove('show');
+        showToast(`${saved} / ${total} फोटो साफ़ होकर सेव हुईं ✅`, 'ok', 3000);
+      }
+
+      function markEdited() {
+        if (!state.isPreview) return;
+        state.dirtyExport = true; dirtyDot.classList.add('show');
+      }
+
+      // ---------- Events ----------
+      topFlashBtn.addEventListener('click', toggleFlash);
+      topGridBtn.addEventListener('click', () => {
+        state.gridOn = !state.gridOn; gridOverlay.classList.toggle('show', state.gridOn);
+        topGridBtn.classList.toggle('active', state.gridOn); persistSettings();
+      });
+      topLevelBtn.addEventListener('click', () => {
+        state.levelOn = !state.levelOn; levelBar.classList.toggle('show', state.levelOn);
+        topLevelBtn.classList.toggle('active', state.levelOn); persistSettings();
+        if (state.levelOn) showToast('फोन के झुकाव से सीधी लाइन हरी होगी', 'info', 1600);
+      });
+      topTimerBtn.addEventListener('click', () => {
+        state.timerSec = TIMER_OPTIONS[(TIMER_OPTIONS.indexOf(state.timerSec)+1)%TIMER_OPTIONS.length];
+        topTimerBtn.textContent = `⏱ ${state.timerSec}s`; topTimerBtn.classList.toggle('active', state.timerSec > 0);
+      });
+      topAspectBtn.addEventListener('click', () => {
+        state.aspectMode = ASPECT_OPTIONS[(ASPECT_OPTIONS.indexOf(state.aspectMode)+1)%ASPECT_OPTIONS.length];
+        topAspectBtn.textContent = state.aspectMode === 'full' ? 'Full' : state.aspectMode;
+        applyViewFrameAspect(); persistSettings();
+      });
+      $('burstBtn').addEventListener('click', () => {
+        state.burstCount = BURST_OPTIONS[(BURST_OPTIONS.indexOf(state.burstCount)+1)%BURST_OPTIONS.length];
+        $('burstBtn').textContent = `Burst: ${state.burstCount}`;
+        $('burstBtn').classList.toggle('active', state.burstCount > 1);
+      });
+
+      $('voiceBtn').addEventListener('click', toggleVoiceShutter);
+      $('qrBtn').addEventListener('click', toggleQRScanner);
+      $('qrCloseBtn').addEventListener('click', () => $('qrBanner').classList.remove('show'));
+      $('qrCopyBtn').addEventListener('click', () => {
+        navigator.clipboard && navigator.clipboard.writeText($('qrText').textContent).catch(()=>{});
+        showToast('कॉपी हो गया', 'ok', 1300);
+      });
+      $('qrOpenBtn').addEventListener('click', () => {
+        const t = $('qrText').textContent.trim();
+        if (/^https?:\/\//i.test(t)) window.open(t, '_blank'); else showToast('यह वेबसाइट लिंक नहीं है', 'info', 1500);
+      });
+
+      $('topSettingsBtn').addEventListener('click', () => toggleDrawer('settingsDrawer'));
+      $('closeSettingsBtn').addEventListener('click', closeDrawers);
+      $('openAdjustLiveBtn').addEventListener('click', () => toggleDrawer('adjustDrawer'));
+      $('editToggleBtn').addEventListener('click', () => toggleDrawer('adjustDrawer'));
+      $('closeAdjustBtn').addEventListener('click', closeDrawers);
+      $('historyBtn').addEventListener('click', () => toggleDrawer('historyDrawer'));
+      $('closeHistoryBtn').addEventListener('click', closeDrawers);
+      $('clearHistoryBtn').addEventListener('click', async () => { await clearHistoryDB(); showToast('हिस्ट्री साफ़ हो गई', 'info', 1400); });
+      $('galleryBtn').addEventListener('click', () => toggleDrawer('galleryDrawer'));
+      $('closeGalleryBtn').addEventListener('click', closeDrawers);
+      $('pickSingleBtn').addEventListener('click', () => { closeDrawers(); galleryInput.click(); });
+      $('pickBatchBtn').addEventListener('click', () => { closeDrawers(); batchInput.click(); });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+          if (state.mode !== 'idcard') state.idFrontCanvas = null;
+          persistSettings(); updateIdGuide();
+          if (state.isPreview) {
+            if (state.mode === 'pop') setActiveTool('pop');
+            else if (state.activeTool === 'pop') setActiveTool('none');
+            markEdited(); renderPreviewClean();
+            showToast(`${MODE_PRESETS[state.mode].label} लागू हुआ`, 'info', 1200);
+          }
+        });
+      });
+
+      document.querySelectorAll('.zoom-pill').forEach(p => p.addEventListener('click', () => setZoom(Number(p.dataset.z))));
+      zoomSlider.addEventListener('input', () => setZoom(Number(zoomSlider.value)));
+      evSlider.addEventListener('input', async () => {
+        const v = Number(evSlider.value); evVal.textContent = (v > 0 ? '+' : '') + v.toFixed(1);
+        if (state.track) try { await state.track.applyConstraints({ advanced: [{ exposureCompensation: v }] }); } catch (_) {}
+      });
+
+      $('captureBtn').addEventListener('click', runCaptureSequence);
+      $('switchBtn').addEventListener('click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; state.zoom = 1; startCamera(); });
+      $('nativeCamBtn').addEventListener('click', () => nativeInput.click());
+      $('fallbackCamBtn').addEventListener('click', () => nativeInput.click());
+      $('retryCamBtn').addEventListener('click', startCamera);
+      nativeInput.addEventListener('change', (e) => { loadFileIntoEditor(e.target.files[0], state.autoSave); nativeInput.value = ''; });
+      galleryInput.addEventListener('change', (e) => { loadFileIntoEditor(e.target.files[0], false); galleryInput.value = ''; });
+      batchInput.addEventListener('change', (e) => { runBatchClean(Array.from(e.target.files || [])); batchInput.value = ''; });
+
+      // Preview tools
+      $('quadCropBtn').addEventListener('click', () => setActiveTool(state.activeTool === 'quad' ? 'none' : 'quad'));
+      $('applyQuadBtn').addEventListener('click', applyPerspectiveWarp);
+      $('cancelQuadBtn').addEventListener('click', () => setActiveTool('none'));
+      $('blurBrushBtn').addEventListener('click', () => setActiveTool(state.activeTool === 'blur' ? 'none' : 'blur'));
+      $('redEyeBtn').addEventListener('click', () => setActiveTool(state.activeTool === 'redeye' ? 'none' : 'redeye'));
+      $('doneToolBtn').addEventListener('click', () => setActiveTool('none'));
+      $('undoBtn').addEventListener('click', () => {
+        if (!undoStack.length) { showToast('Undo के लिए कुछ नहीं है', 'info', 1200); return; }
+        sourceCanvas = undoStack.pop(); markEdited(); rebuildWorkingCanvases();
+        showToast('पिछला बदलाव वापस हुआ', 'info', 1200);
+      });
+      $('rotLeftBtn').addEventListener('click', () => { state.rotation -= 90; markEdited(); rebuildWorkingCanvases(); });
+      $('rotRightBtn').addEventListener('click', () => { state.rotation += 90; markEdited(); rebuildWorkingCanvases(); });
+      $('flipBtn').addEventListener('click', () => { state.flipH = !state.flipH; markEdited(); rebuildWorkingCanvases(); });
+      $('cropCycleBtn').addEventListener('click', () => {
+        state.cropMode = CROP_OPTIONS[(CROP_OPTIONS.indexOf(state.cropMode)+1)%CROP_OPTIONS.length];
+        $('cropCycleBtn').textContent = `✂ क्रॉप: ${CROP_LABELS[state.cropMode]}`;
+        markEdited(); rebuildWorkingCanvases();
+      });
+      $('zoomInspectBtn').addEventListener('click', () => {
+        state.zoomInspect = !state.zoomInspect;
+        previewCanvas.style.transform = state.zoomInspect ? 'scale(2)' : '';
+        $('zoomInspectBtn').classList.toggle('active', state.zoomInspect);
+      });
+      $('compareToggleBtn').addEventListener('click', () => {
+        state.compareOn = !state.compareOn; $('compareToggleBtn').classList.toggle('active', state.compareOn); compositeSplitPreview();
+      });
+      const holdBtn = $('holdOrigBtn');
+      const setHold = (v) => { if (!state.isPreview) return; state.holdingOriginal = v; compositeSplitPreview(); };
+      holdBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
+      holdBtn.addEventListener('pointerup', () => setHold(false));
+      holdBtn.addEventListener('pointerleave', () => setHold(false));
+      holdBtn.addEventListener('pointercancel', () => setHold(false));
+
+      $('retakeBtn').addEventListener('click', exitPreviewUI);
+      $('saveBtn').addEventListener('click', () => exportAndSave(true, true));
+      $('shareBtn').addEventListener('click', shareCurrent);
+
+      // Sliders
+      [
+        ['slBrightness','valBrightness','brightness'], ['slContrast','valContrast','contrast'],
+        ['slShadows','valShadows','shadows'], ['slHighlights','valHighlights','highlights'],
+        ['slDenoise','valDenoise','denoise'], ['slSharpness','valSharpness','sharpness'],
+        ['slVibrance','valVibrance','vibrance'], ['slWarmth','valWarmth','warmth'],
+        ['slTint','valTint','tint'], ['slDehaze','valDehaze','dehaze'], ['slSmooth','valSmooth','smooth']
+      ].forEach(([s,v,k]) => {
+        $(s).addEventListener('input', () => {
+          const val = Number($(s).value); state.adj[k] = val;
+          $(v).textContent = (val > 0 ? '+' : '') + val; markEdited(); schedulePreviewRender();
+        });
+      });
+      $('slPopTol').addEventListener('input', () => {
+        state.popTol = Number($('slPopTol').value); $('valPopTol').textContent = String(state.popTol);
+        persistSettings(); if (state.isPreview && state.mode === 'pop') { markEdited(); schedulePreviewRender(); }
+      });
+      $('slBrush').addEventListener('input', () => {
+        state.brushSize = Number($('slBrush').value); $('valBrush').textContent = String(state.brushSize); persistSettings();
+      });
+      $('resetAdjustBtn').addEventListener('click', () => {
+        Object.keys(state.adj).forEach(k => { state.adj[k] = 0; });
+        state.docBW = false; docBwToggle.checked = false;
+        updateSliderUI(); markEdited(); schedulePreviewRender();
+      });
+      docBwToggle.addEventListener('change', () => {
+        state.docBW = docBwToggle.checked; persistSettings(); markEdited();
+        if (state.isPreview && (state.mode === 'doc' || state.mode === 'whiteboard')) renderPreviewClean();
+      });
+
+      const syncAuto = (val) => { state.autoSave = val; autoSaveQuick.checked = val; autoSaveToggle.checked = val; persistSettings(); };
+      autoSaveQuick.addEventListener('change', () => syncAuto(autoSaveQuick.checked));
+      autoSaveToggle.addEventListener('change', () => syncAuto(autoSaveToggle.checked));
+      soundToggle.addEventListener('change', () => { state.soundOn = soundToggle.checked; persistSettings(); });
+      mirrorToggle.addEventListener('change', () => { state.mirrorFront = mirrorToggle.checked; persistSettings(); });
+      screenFlashToggle.addEventListener('change', () => { state.screenFlash = screenFlashToggle.checked; persistSettings(); updateFlashUI(); });
+      wmToggle.addEventListener('change', () => { state.wmOn = wmToggle.checked; persistSettings(); if (state.isPreview) { markEdited(); renderPreviewClean(); } });
+      wmText.addEventListener('input', () => { state.wmText = wmText.value; persistSettings(); if (state.isPreview && state.wmOn) { markEdited(); schedulePreviewRender(); } });
+      wmPos.addEventListener('change', () => { state.wmPos = wmPos.value; persistSettings(); if (state.isPreview && state.wmOn) { markEdited(); renderPreviewClean(); } });
+      qualitySelect.addEventListener('change', () => { state.maxSaveSize = Number(qualitySelect.value); persistSettings(); if (state.isPreview) markEdited(); });
+      jpegQSlider.addEventListener('input', () => { state.jpegQ = Number(jpegQSlider.value); jpegQVal.textContent = String(state.jpegQ); persistSettings(); if (state.isPreview) markEdited(); });
+
+      $('resetAllBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        Object.assign(state, { autoSave:true, gridOn:false, levelOn:false, soundOn:true, mirrorFront:true, screenFlash:false, docBW:false, wmOn:false, wmText:'CleanCam Pro', wmPos:'br', mode:'auto', aspectMode:'3:4', maxSaveSize:1920, jpegQ:93, timerSec:0, burstCount:1, popTol:26, brushSize:28 });
+        Object.keys(state.adj).forEach(k => { state.adj[k] = 0; });
+        syncControlsFromState(); if (state.isPreview) renderPreviewClean();
+        showToast('सभी सेटिंग्स डिफ़ॉल्ट हो गईं', 'info', 1600);
+      });
+
+      window.addEventListener('resize', () => { applyViewFrameAspect(); if (state.activeTool === 'quad') positionQuadHandles(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !state.isPreview) requestWakeLock(); });
+
+      // Boot
+      loadSettings();
+      loadHistoryDB();
+      startCamera();
+    })();
   </script>
 </body>
 </html>
