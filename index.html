@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#06090f" />
+  <meta name="theme-color" content="#05070c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>CleanCam Pro v3</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230ea5e9'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%2306090f'/%3E%3Ccircle cx='32' cy='34' r='8' fill='%2338bdf8'/%3E%3Crect x='22' y='13' width='20' height='6' rx='3' fill='%23f8fafc'/%3E%3C/svg%3E" />
+  <title>CleanCam Ultra</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230284c7'/%3E%3Ccircle cx='32' cy='34' r='15' fill='%2305070c'/%3E%3Ccircle cx='32' cy='34' r='8' fill='%2338bdf8'/%3E%3Ccircle cx='46' cy='18' r='3' fill='%23facc15'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #06090f;
-      --surface: #0f172a;
-      --surface2: #1e293b;
-      --border: rgba(148, 163, 184, 0.24);
+      --bg: #05070c;
+      --surface: #0d1320;
+      --surface2: #182234;
+      --border: rgba(148, 163, 184, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-dark: #0284c7;
+      --gold: #facc15;
       --green: #16a34a;
-      --warn: #f59e0b;
       --danger: #ef4444;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     * {
       box-sizing: border-box;
@@ -54,44 +55,39 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* Header */
+    /* Top Header */
     .topbar {
       height: 48px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 8px;
-      background: rgba(6, 9, 15, 0.96);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 0 10px;
+      background: rgba(5, 7, 12, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       z-index: 25;
-      gap: 4px;
+      gap: 6px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 0.85rem;
+      gap: 6px;
+      font-size: 0.86rem;
       font-weight: 800;
-      color: var(--accent);
+      letter-spacing: 0.2px;
+      color: #f8fafc;
       white-space: nowrap;
     }
+    .brand span.ultra { color: var(--gold); font-weight: 900; }
     .brand-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #f59e0b;
-      flex-shrink: 0;
+      transition: background 0.3s, box-shadow 0.3s;
     }
-    .apk-tag {
-      font-size: 0.58rem;
-      background: rgba(22, 163, 74, 0.25);
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      border-radius: 6px;
-      padding: 1px 4px;
-      font-weight: 700;
-    }
+    .brand-dot.ready { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
     .top-actions {
       display: flex;
       align-items: center;
@@ -101,7 +97,7 @@
     }
     .top-actions::-webkit-scrollbar { display: none; }
     .pill-btn {
-      background: rgba(30, 41, 59, 0.88);
+      background: rgba(24, 34, 52, 0.88);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -117,9 +113,11 @@
       gap: 3px;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: transform 0.16s var(--bounce), background 0.2s, border-color 0.2s, color 0.2s;
     }
-    .pill-btn.active { background: rgba(2, 132, 199, 0.35); border-color: var(--accent); color: #bae6fd; }
-    .pill-btn.warn { background: rgba(245, 158, 11, 0.28); border-color: var(--warn); color: #fde68a; }
+    .pill-btn:active { transform: scale(0.91); }
+    .pill-btn.active { background: rgba(2, 132, 199, 0.34); border-color: var(--accent); color: #bae6fd; }
+    .pill-btn.warn { background: rgba(250, 204, 21, 0.2); border-color: var(--gold); color: #fef08a; }
     .pill-btn.good { background: rgba(22, 163, 74, 0.28); border-color: #22c55e; color: #bbf7d0; }
 
     /* Stage */
@@ -131,7 +129,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #020408;
+      background: #020306;
       overflow: hidden;
       touch-action: none;
     }
@@ -144,201 +142,271 @@
       justify-content: center;
       overflow: hidden;
       background: #000;
+      border-radius: 14px;
+      transition: width 0.32s var(--spring), height 0.32s var(--spring), transform 0.25s var(--spring);
     }
     video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       transform-origin: center center;
+      transition: filter 0.35s ease;
       display: block;
     }
+
+    /* Scene Optimizer Pill (Top Left on Viewfinder) */
+    .scene-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(5, 7, 12, 0.68);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 11;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.25s var(--spring), border-color 0.25s;
+    }
+    .scene-pill.active-scene { border-color: rgba(250, 204, 21, 0.55); color: #fef08a; }
+
+    /* Center Mode Switch Splash Animation */
+    .mode-splash {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.82);
+      background: rgba(5, 7, 12, 0.74);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 15;
+      transition: opacity 0.22s ease, transform 0.28s var(--spring);
+    }
+    .mode-splash.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Grid & Horizon Level */
     .grid-overlay {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
       z-index: 4;
     }
-    .grid-overlay.show { display: block; }
+    .grid-overlay.show { opacity: 1; }
     .grid-overlay::before, .grid-overlay::after { content: ""; position: absolute; }
     .grid-overlay::before {
       top: 33.33%; bottom: 33.33%; left: 0; right: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.28);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      border-top: 1px solid rgba(255, 255, 255, 0.26);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.26);
     }
     .grid-overlay::after {
       left: 33.33%; right: 33.33%; top: 0; bottom: 0;
-      border-left: 1px solid rgba(255, 255, 255, 0.28);
-      border-right: 1px solid rgba(255, 255, 255, 0.28);
+      border-left: 1px solid rgba(255, 255, 255, 0.26);
+      border-right: 1px solid rgba(255, 255, 255, 0.26);
     }
 
-    /* Live Horizon Level Bar (#44) */
     .level-bar {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 120px;
-      height: 2px;
+      left: 50%; top: 50%;
+      width: 130px; height: 2px;
       transform: translate(-50%, -50%);
       pointer-events: none;
-      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
       z-index: 5;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.22);
     }
-    .level-bar.show { display: block; }
+    .level-bar.show { opacity: 1; }
     .level-line {
-      width: 100%;
-      height: 2px;
-      background: #facc15;
+      width: 100%; height: 2px;
+      background: var(--gold);
       transform-origin: center center;
-      box-shadow: 0 0 8px rgba(0,0,0,0.8);
-      transition: background 0.12s;
+      transition: background 0.15s;
     }
-    .level-line.balanced { background: #22c55e; height: 3px; }
+    .level-line.balanced { background: #22c55e; height: 3px; box-shadow: 0 0 10px rgba(34, 197, 94, 0.8); }
 
-    /* ID Card Guide Overlay (#38) */
+    /* ID Guide */
     .id-guide {
       position: absolute;
-      width: 82%;
-      max-width: 340px;
+      width: 82%; max-width: 340px;
       aspect-ratio: 1.586 / 1;
-      border: 2px dashed rgba(56, 189, 248, 0.9);
-      border-radius: 12px;
+      border: 2px dashed rgba(56, 189, 248, 0.92);
+      border-radius: 14px;
       pointer-events: none;
       display: none;
       z-index: 5;
-      box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.38);
+      animation: pulseBorder 2s infinite ease-in-out;
     }
     .id-guide.show { display: block; }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(56, 189, 248, 0.95); }
+      50% { border-color: rgba(250, 204, 21, 0.95); }
+    }
     .id-guide-label {
       position: absolute;
-      top: -28px;
-      left: 50%;
+      top: -28px; left: 50%;
       transform: translateX(-50%);
-      background: rgba(2, 132, 199, 0.92);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      background: rgba(2, 132, 199, 0.94);
+      color: #fff; font-size: 0.72rem; font-weight: 700;
+      padding: 4px 11px; border-radius: 999px; white-space: nowrap;
     }
 
-    .focus-ring {
+    /* Samsung One UI Tap-to-Focus Ring + Exposure Slider */
+    .focus-box {
       position: absolute;
-      width: 62px;
-      height: 62px;
-      border: 2px solid #facc15;
-      border-radius: 10px;
-      transform: translate(-50%, -50%) scale(1.15);
-      pointer-events: none;
+      width: 74px; height: 74px;
+      transform: translate(-50%, -50%) scale(1.28);
       opacity: 0;
-      z-index: 6;
-      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 9;
+      transition: opacity 0.22s ease, transform 0.28s var(--spring);
     }
-    .focus-ring.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .focus-box.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+    .focus-circle {
+      width: 68px; height: 68px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+      pointer-events: none;
+    }
+    .focus-ev-wrap {
+      position: absolute;
+      right: -28px;
+      top: -8px;
+      height: 84px;
+      width: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .focus-ev-slider {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      width: 18px;
+      height: 76px;
+      accent-color: var(--gold);
+    }
 
     .flash-overlay {
-      position: fixed;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 120;
+      position: fixed; inset: 0;
+      background: #fff; opacity: 0;
+      pointer-events: none; z-index: 120;
       transition: opacity 0.1s;
     }
     .flash-overlay.show { opacity: 0.96; }
 
     .countdown-overlay {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 5rem;
-      font-weight: 800;
-      color: #fff;
-      text-shadow: 0 4px 28px rgba(0,0,0,0.85);
-      background: rgba(0,0,0,0.28);
-      z-index: 14;
+      position: absolute; inset: 0;
+      display: none; align-items: center; justify-content: center;
+      font-size: 5.2rem; font-weight: 900; color: #fff;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 16;
     }
-    .countdown-overlay.show { display: flex; }
+    .countdown-overlay.show { display: flex; animation: popIn 0.25s var(--bounce); }
+    @keyframes popIn {
+      from { transform: scale(0.65); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
 
-    /* Live Floating Tools (Voice, QR, Zoom) */
+    /* Live Floating Tools */
     .live-float-top {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      top: 10px; right: 10px;
+      display: flex; flex-direction: column; gap: 6px;
       z-index: 11;
     }
     .zoom-wrap {
       position: absolute;
-      bottom: 8px;
-      left: 50%;
+      bottom: 10px; left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(6, 9, 15, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(5, 7, 12, 0.68);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 4px 8px;
       border-radius: 999px;
       z-index: 11;
+      transition: transform 0.25s var(--spring);
     }
     .zoom-pill {
       background: transparent;
-      color: #cbd5e1;
+      color: #e2e8f0;
       border: none;
       font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 6px;
-      border-radius: 999px;
+      font-weight: 800;
+      width: 30px; height: 26px;
+      border-radius: 50%;
       cursor: pointer;
+      transition: transform 0.18s var(--bounce), background 0.2s, color 0.2s;
     }
-    .zoom-pill.active { background: #facc15; color: #06090f; }
-    .zoom-slider { width: 64px; accent-color: #facc15; height: 4px; }
+    .zoom-pill.active {
+      background: var(--gold);
+      color: #05070c;
+      transform: scale(1.1);
+    }
+    .zoom-slider { width: 64px; accent-color: var(--gold); height: 4px; }
 
     /* Toast & Quality Badge */
     .toast {
       position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
+      top: 12px; left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: rgba(13, 19, 32, 0.94);
+      backdrop-filter: blur(12px);
       color: #4ade80;
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.76rem;
-      font-weight: 600;
+      font-weight: 700;
       border: 1px solid rgba(74, 222, 128, 0.45);
-      display: none;
+      opacity: 0;
+      pointer-events: none;
       white-space: nowrap;
-      z-index: 35;
+      z-index: 40;
       max-width: 92%;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: opacity 0.22s ease, transform 0.28s var(--spring);
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .toast.error { color: #fca5a5; border-color: rgba(239, 68, 68, 0.55); }
     .toast.info { color: #bae6fd; border-color: rgba(56, 189, 248, 0.55); }
 
     .score-badge {
       position: absolute;
-      bottom: 10px;
-      left: 10px;
-      background: rgba(6, 9, 15, 0.84);
+      bottom: 10px; left: 10px;
+      background: rgba(5, 7, 12, 0.82);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f8fafc;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      z-index: 12;
-      pointer-events: none;
+      font-size: 0.68rem; font-weight: 700;
+      padding: 4px 9px; border-radius: 8px;
+      z-index: 12; pointer-events: none;
       display: none;
+      animation: popIn 0.3s var(--spring);
     }
     .score-badge.show { display: block; }
     .score-badge.good { border-color: rgba(74, 222, 128, 0.55); color: #86efac; }
@@ -347,460 +415,335 @@
 
     /* QR Banner */
     .qr-banner {
-      position: absolute;
-      bottom: 52px;
-      left: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.96);
+      position: absolute; bottom: 52px; left: 10px; right: 10px;
+      background: rgba(13, 19, 32, 0.96);
       border: 1px solid var(--accent);
-      border-radius: 12px;
-      padding: 10px;
-      z-index: 30;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
+      border-radius: 14px; padding: 10px;
+      z-index: 30; display: none; flex-direction: column; gap: 6px;
       font-size: 0.78rem;
+      animation: popIn 0.25s var(--spring);
     }
     .qr-banner.show { display: flex; }
-    .qr-text {
-      word-break: break-all;
-      color: #bae6fd;
-      background: rgba(2, 6, 23, 0.8);
-      padding: 6px 8px;
-      border-radius: 8px;
-    }
+    .qr-text { word-break: break-all; color: #bae6fd; background: rgba(2, 6, 23, 0.8); padding: 6px 8px; border-radius: 8px; }
 
-    /* Preview Canvas + Compare + Perspective Quad */
+    /* Preview Stage with Smooth Reveal Animation */
     .preview-stage {
       position: relative;
-      width: 100%;
-      height: 100%;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: #020408;
+      width: 100%; height: 100%;
+      display: none; align-items: center; justify-content: center;
+      background: #020306;
       padding: 6px;
       overflow: hidden;
     }
     .preview-stage.show { display: flex; }
     .canvas-wrap {
       position: relative;
-      max-width: 100%;
-      max-height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
+      max-width: 100%; max-height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
       touch-action: none;
+      animation: previewEnter 0.34s var(--spring);
+    }
+    @keyframes previewEnter {
+      from { transform: scale(0.92); opacity: 0.5; }
+      to { transform: scale(1); opacity: 1; }
     }
     #previewCanvas {
       display: block;
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
+      max-width: 100%; max-height: 100%;
+      width: auto; height: auto;
       background: #000;
       transform-origin: center center;
+      transition: transform 0.22s var(--spring);
     }
     .split-line {
-      position: absolute;
-      top: 0; bottom: 0; left: 50%;
-      width: 2px;
-      background: rgba(255, 255, 255, 0.95);
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
-      z-index: 8;
-      pointer-events: none;
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 2px; background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.85);
+      z-index: 8; pointer-events: none;
     }
     .split-handle {
-      position: absolute;
-      top: 50%; left: 50%;
+      position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.9);
-      border: 2px solid #fff;
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9;
-      pointer-events: none;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(13, 19, 32, 0.9);
+      border: 2px solid #fff; color: #fff;
+      font-size: 0.78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9; pointer-events: none;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
     }
     .cmp-tag {
-      position: absolute;
-      top: 8px;
-      background: rgba(6, 9, 15, 0.75);
-      color: #fff;
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      pointer-events: none;
-      z-index: 7;
+      position: absolute; top: 8px;
+      background: rgba(5, 7, 12, 0.74);
+      backdrop-filter: blur(6px);
+      color: #fff; font-size: 0.66rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      pointer-events: none; z-index: 7;
     }
     #labelBefore { left: 8px; }
     #labelAfter { right: 8px; color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5); }
 
-    /* 4-Corner Perspective Overlay (#18) */
-    .quad-overlay {
-      position: absolute;
-      inset: 0;
-      display: none;
-      z-index: 15;
-      touch-action: none;
-    }
+    /* 4-Corner Perspective Overlay */
+    .quad-overlay { position: absolute; inset: 0; display: none; z-index: 15; touch-action: none; }
     .quad-overlay.show { display: block; }
-    .quad-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
+    .quad-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .quad-handle {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: rgba(56, 189, 248, 0.35);
-      border: 3px solid #38bdf8;
+      position: absolute; width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.35); border: 3px solid #38bdf8;
       transform: translate(-50%, -50%);
       box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
-      cursor: grab;
-      touch-action: none;
+      cursor: grab; touch-action: none;
     }
     .quad-bar {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: none;
-      gap: 6px;
-      z-index: 18;
-      background: rgba(6, 9, 15, 0.88);
-      padding: 5px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      display: none; gap: 6px; z-index: 18;
+      background: rgba(5, 7, 12, 0.9); padding: 5px 8px;
+      border-radius: 999px; border: 1px solid var(--border);
     }
     .quad-bar.show { display: flex; }
 
     /* Fallback */
     .fallback-msg {
-      display: none;
-      text-align: center;
-      padding: 22px;
-      color: #cbd5e1;
-      font-size: 0.88rem;
-      line-height: 1.5;
-      max-width: 320px;
-      z-index: 5;
+      display: none; text-align: center; padding: 22px;
+      color: #cbd5e1; font-size: 0.88rem; line-height: 1.5; max-width: 320px; z-index: 5;
     }
     .fallback-msg.show { display: block; }
     .fallback-msg button {
-      margin-top: 12px;
-      background: var(--accent-dark);
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-inline: 4px;
+      margin-top: 12px; background: var(--accent-dark); color: #fff;
+      border: none; padding: 9px 16px; border-radius: 10px;
+      font-weight: 700; cursor: pointer; margin-inline: 4px;
     }
 
     /* Preview Tool Strip */
     .preview-tools {
-      display: none;
-      align-items: center;
-      gap: 5px;
+      display: none; align-items: center; gap: 5px;
       padding: 6px 8px;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(13, 19, 32, 0.95);
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      overflow-x: auto;
-      scrollbar-width: none;
+      overflow-x: auto; scrollbar-width: none;
     }
     .preview-tools::-webkit-scrollbar { display: none; }
     .preview-tools.show { display: flex; }
 
-    /* Dock */
+    /* Bottom Dock & Sliding Mode Indicator */
     .dock {
       flex-shrink: 0;
-      background: rgba(6, 9, 15, 0.97);
+      background: rgba(5, 7, 12, 0.98);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 7px 9px 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      padding: 7px 9px 10px;
+      display: flex; flex-direction: column; gap: 7px;
       z-index: 25;
     }
     .mode-strip {
+      position: relative;
       display: flex;
-      gap: 6px;
+      gap: 4px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding: 2px;
       scrollbar-width: none;
     }
     .mode-strip::-webkit-scrollbar { display: none; }
-    .mode-btn {
-      background: var(--surface);
-      color: #cbd5e1;
-      border: 1px solid var(--border);
+    .mode-indicator {
+      position: absolute;
+      top: 2px; bottom: 2px; left: 0;
+      width: 72px;
       border-radius: 999px;
-      padding: 6px 11px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.42);
+      transition: transform 0.3s var(--spring), width 0.3s var(--spring);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .mode-btn {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 6px 12px;
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: color 0.2s;
     }
-    .mode-btn.active {
-      background: var(--accent-dark);
-      color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
-    }
+    .mode-btn.active { color: #ffffff; }
 
     .live-subbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.73rem;
-      color: var(--muted);
-      gap: 6px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.73rem; color: var(--muted); gap: 6px;
     }
     .toggle-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      color: #e2e8f0;
-      font-weight: 600;
-      font-size: 0.74rem;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; color: #e2e8f0; font-weight: 600; font-size: 0.74rem; white-space: nowrap;
     }
     .switch {
-      position: relative;
-      width: 36px;
-      height: 20px;
-      background: #334155;
-      border-radius: 999px;
-      transition: background 0.2s;
-      flex-shrink: 0;
+      position: relative; width: 36px; height: 20px;
+      background: #334155; border-radius: 999px;
+      transition: background 0.22s; flex-shrink: 0;
     }
     .switch::after {
-      content: "";
-      position: absolute;
-      top: 2px; left: 2px;
-      width: 16px; height: 16px;
-      border-radius: 50%;
-      background: #fff;
-      transition: transform 0.2s;
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 16px; height: 16px; border-radius: 50%; background: #fff;
+      transition: transform 0.24s var(--bounce);
     }
     input.switch-input { display: none; }
     input.switch-input:checked + .switch { background: #16a34a; }
     input.switch-input:checked + .switch::after { transform: translateX(16px); }
 
     .shutter-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2px 4px 0;
-      gap: 6px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 2px 4px 0; gap: 6px;
     }
     .side-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 13px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      font-size: 0.62rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      position: relative;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: #e2e8f0; font-size: 0.62rem; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px;
+      position: relative; overflow: hidden; flex-shrink: 0;
+      transition: transform 0.18s var(--bounce), border-color 0.2s;
     }
+    .side-btn:active { transform: scale(0.9); }
     .side-btn img { width: 100%; height: 100%; object-fit: cover; }
     .count-badge {
-      position: absolute;
-      top: 2px; right: 2px;
-      background: var(--accent-dark);
-      color: #fff;
-      font-size: 0.58rem;
-      padding: 1px 4px;
-      border-radius: 999px;
-      font-weight: 800;
+      position: absolute; top: 2px; right: 2px;
+      background: var(--accent-dark); color: #fff;
+      font-size: 0.58rem; padding: 1px 4px; border-radius: 999px; font-weight: 800;
+    }
+
+    /* Animated Samsung-Style Shutter Button */
+    .shutter-outer {
+      position: relative;
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--bounce), border-color 0.25s;
+    }
+    .shutter-outer.busy {
+      border-color: var(--gold);
+      animation: spinRing 0.9s linear infinite;
+    }
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
     .shutter-btn {
-      width: 66px;
-      height: 66px;
+      width: 58px; height: 58px;
       border-radius: 50%;
-      background: #fff;
-      border: 4px solid var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), 0 0 18px rgba(56, 189, 248, 0.35);
+      background: #ffffff;
+      border: none;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.1s;
+      transition: transform 0.16s var(--bounce), background 0.2s, border-radius 0.2s;
     }
-    .shutter-btn:active { transform: scale(0.9); }
+    .shutter-btn:active { transform: scale(0.84); background: #e0f2fe; }
+    .shutter-outer.busy .shutter-btn { transform: scale(0.68); border-radius: 16px; background: var(--gold); }
 
     .preview-actions {
-      display: none;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      display: none; grid-template-columns: repeat(4, 1fr); gap: 6px;
     }
     .preview-actions.show { display: grid; }
     .act-btn {
-      padding: 10px 4px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      white-space: nowrap;
-      position: relative;
+      padding: 10px 4px; border-radius: 11px; border: 1px solid transparent;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap; position: relative;
+      transition: transform 0.16s var(--bounce);
     }
+    .act-btn:active { transform: scale(0.93); }
     .act-dark { background: var(--surface2); color: #f8fafc; border-color: var(--border); }
     .act-blue { background: var(--accent-dark); color: #fff; }
     .act-green { background: var(--green); color: #fff; }
     .dirty-dot {
-      position: absolute;
-      top: 4px; right: 5px;
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: #facc15;
-      display: none;
+      position: absolute; top: 4px; right: 5px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--gold); display: none;
     }
     .dirty-dot.show { display: block; }
 
-    /* Drawers */
+    /* Smooth Slide-Up Drawers */
     .drawer {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(15, 23, 42, 0.98);
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: rgba(13, 19, 32, 0.97);
+      backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      border-radius: 18px 18px 0 0;
+      border-radius: 20px 20px 0 0;
       padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
       max-height: 68%;
       overflow-y: auto;
       z-index: 45;
-      display: none;
+      display: flex;
       flex-direction: column;
       gap: 9px;
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.75);
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s var(--spring), opacity 0.22s ease;
     }
-    .drawer.show { display: flex; }
+    .drawer.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
     .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .drawer-title { font-size: 0.88rem; font-weight: 700; color: #f1f5f9; }
+    .drawer-title { font-size: 0.88rem; font-weight: 800; color: #f1f5f9; }
     .slider-row {
-      display: grid;
-      grid-template-columns: 102px 1fr 38px;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
-      color: #cbd5e1;
+      display: grid; grid-template-columns: 102px 1fr 38px;
+      align-items: center; gap: 8px; font-size: 0.76rem; color: #cbd5e1;
     }
     .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
     .slider-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
     .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 2px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.8rem;
-      gap: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem; gap: 8px;
     }
     .setting-row select, .setting-row input[type="text"] {
-      background: var(--surface2);
-      color: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 5px 8px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      max-width: 155px;
+      background: var(--surface2); color: #f8fafc;
+      border: 1px solid var(--border); padding: 5px 8px;
+      border-radius: 8px; font-size: 0.76rem; max-width: 155px;
     }
-    .history-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
+    .history-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .hist-item {
-      aspect-ratio: 1;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #020617;
-      cursor: pointer;
-      position: relative;
+      aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); background: #020617;
+      cursor: pointer; position: relative;
+      transition: transform 0.16s var(--bounce);
     }
+    .hist-item:active { transform: scale(0.92); }
     .hist-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .hist-item span {
       position: absolute; bottom: 2px; left: 2px; right: 2px;
-      font-size: 0.56rem;
-      background: rgba(0, 0, 0, 0.72);
-      color: #e2e8f0;
-      text-align: center;
-      border-radius: 4px;
-      padding: 1px 2px;
+      font-size: 0.56rem; background: rgba(0, 0, 0, 0.72); color: #e2e8f0;
+      text-align: center; border-radius: 4px; padding: 1px 2px;
     }
     .note-box {
-      font-size: 0.71rem;
-      color: #94a3b8;
-      line-height: 1.45;
-      background: rgba(2, 6, 23, 0.7);
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.71rem; color: #94a3b8; line-height: 1.45;
+      background: rgba(2, 6, 23, 0.72); padding: 8px 10px;
+      border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06);
     }
     .batch-progress {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 9, 15, 0.88);
-      z-index: 60;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 20px;
-      text-align: center;
+      position: absolute; inset: 0; background: rgba(5, 7, 12, 0.9);
+      z-index: 60; display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      padding: 20px; text-align: center;
     }
     .batch-progress.show { display: flex; }
-    .progress-bar-bg {
-      width: 82%;
-      height: 10px;
-      border-radius: 999px;
-      background: #1e293b;
-      overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.2s;
-    }
+    .progress-bar-bg { width: 82%; height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s; }
     input[type="file"] { display: none; }
     .hidden { display: none !important; }
   </style>
@@ -813,11 +756,11 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-dot" id="camStatusDot"></span>
-        <span>CleanCam Pro</span>
-        <span class="apk-tag hidden" id="apkTag">APK</span>
+        <span>CleanCam <span class="ultra">ULTRA</span></span>
       </div>
       <div class="top-actions">
         <button class="pill-btn" id="topFlashBtn" title="फ़्लैश">⚡</button>
+        <button class="pill-btn active" id="topMultiBtn" title="मल्टी-फ्रेम सफ़ाई">✨ 3F</button>
         <button class="pill-btn" id="topGridBtn" title="ग्रिड">▦</button>
         <button class="pill-btn" id="topLevelBtn" title="सीधी लाइन">📐</button>
         <button class="pill-btn" id="topTimerBtn" title="टाइमर">⏱ 0s</button>
@@ -833,20 +776,30 @@
       <!-- Live Camera View -->
       <div class="view-frame" id="viewFrame">
         <video id="video" autoplay playsinline muted></video>
+        <div class="scene-pill" id="scenePill">✨ क्लियर सीन</div>
+        <div class="mode-splash" id="modeSplash">Auto Clean</div>
         <div class="grid-overlay" id="gridOverlay"></div>
         <div class="level-bar" id="levelBar"><div class="level-line" id="levelLine"></div></div>
         <div class="id-guide" id="idGuide"><span class="id-guide-label" id="idGuideLabel">आगे (Front) वाला हिस्सा रखें</span></div>
-        <div class="focus-ring" id="focusRing"></div>
+
+        <!-- Samsung One UI Focus Circle + Exposure Slider -->
+        <div class="focus-box" id="focusBox">
+          <div class="focus-circle"></div>
+          <div class="focus-ev-wrap">
+            <input type="range" class="focus-ev-slider" id="quickEvSlider" min="-2" max="2" step="0.2" value="0" />
+          </div>
+        </div>
+
         <div class="countdown-overlay" id="countdownOverlay"></div>
       </div>
 
-      <!-- Floating Live Quick Buttons -->
+      <!-- Live Floating Quick Tools -->
       <div class="live-float-top" id="liveFloatTop">
         <button class="pill-btn" id="voiceBtn" title="बोलकर क्लिक">🎤</button>
         <button class="pill-btn" id="qrBtn" title="QR स्कैन">QR</button>
       </div>
 
-      <!-- QR Result Banner -->
+      <!-- QR Banner -->
       <div class="qr-banner" id="qrBanner">
         <strong style="color:#38bdf8;">QR / बारकोड मिला:</strong>
         <div class="qr-text" id="qrText"></div>
@@ -868,10 +821,10 @@
       <!-- Zoom Bar -->
       <div class="zoom-wrap" id="zoomWrap">
         <button class="zoom-pill active" data-z="1">1x</button>
-        <button class="zoom-pill" data-z="1.5">1.5x</button>
         <button class="zoom-pill" data-z="2">2x</button>
         <button class="zoom-pill" data-z="3">3x</button>
-        <input type="range" class="zoom-slider" id="zoomSlider" min="1" max="4" step="0.1" value="1" />
+        <button class="zoom-pill" data-z="5">5x</button>
+        <input type="range" class="zoom-slider" id="zoomSlider" min="1" max="5" step="0.1" value="1" />
       </div>
 
       <!-- Preview Stage -->
@@ -888,11 +841,10 @@
         <div class="canvas-wrap" id="canvasWrap">
           <canvas id="previewCanvas"></canvas>
           <span class="cmp-tag" id="labelBefore">असली</span>
-          <span class="cmp-tag" id="labelAfter">साफ़</span>
+          <span class="cmp-tag" id="labelAfter">Ultra साफ़</span>
           <div class="split-line" id="splitLine"></div>
           <div class="split-handle" id="splitHandle">↔</div>
 
-          <!-- 4-Corner Perspective Handles -->
           <div class="quad-overlay" id="quadOverlay">
             <svg class="quad-svg" id="quadSvg">
               <polygon id="quadPoly" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2" />
@@ -906,7 +858,7 @@
         <div class="score-badge" id="scoreBadge"></div>
       </div>
 
-      <!-- Batch Progress Overlay -->
+      <!-- Batch Progress -->
       <div class="batch-progress" id="batchProgress">
         <strong id="batchTitle">Batch फोटो साफ़ हो रही हैं...</strong>
         <div class="progress-bar-bg"><div class="progress-bar-fill" id="batchFill"></div></div>
@@ -919,7 +871,7 @@
       <button class="pill-btn" id="quadCropBtn">⬚ 4-कोने</button>
       <button class="pill-btn" id="blurBrushBtn">🛡 धुंधला</button>
       <button class="pill-btn" id="redEyeBtn">👁 रेड-आई</button>
-      <button class="pill-btn" id="undoBtn" title="Undo">↩ Undo</button>
+      <button class="pill-btn" id="undoBtn">↩ Undo</button>
       <button class="pill-btn" id="rotLeftBtn">↺ 90°</button>
       <button class="pill-btn" id="rotRightBtn">↻ 90°</button>
       <button class="pill-btn" id="flipBtn">⇄ पलटें</button>
@@ -932,6 +884,7 @@
     <!-- Bottom Controls Dock -->
     <section class="dock">
       <div class="mode-strip" id="modeStrip">
+        <div class="mode-indicator" id="modeIndicator"></div>
         <button class="mode-btn" data-mode="original">Original</button>
         <button class="mode-btn active" data-mode="auto">Auto Clean</button>
         <button class="mode-btn" data-mode="sharp">Ultra Sharp</button>
@@ -953,7 +906,7 @@
             <span class="switch"></span>
             <span>ऑटो-सेव</span>
           </label>
-          <button class="pill-btn" id="burstBtn" style="height:26px;font-size:0.69rem;">Burst: 1</button>
+          <button class="pill-btn" id="burstBtn" style="height:26px;font-size:0.69rem;">Best Take: 1</button>
           <button class="pill-btn" id="nativeCamBtn" style="height:26px;font-size:0.69rem;">📷 फोन कैमरा</button>
         </div>
 
@@ -967,7 +920,9 @@
             <span id="historyLabel">हिस्ट्री</span>
             <span class="count-badge hidden" id="historyCount">0</span>
           </button>
-          <button class="shutter-btn" id="captureBtn" title="फोटो खींचें"></button>
+          <div class="shutter-outer" id="shutterOuter">
+            <button class="shutter-btn" id="captureBtn" title="फोटो खींचें"></button>
+          </div>
           <button class="side-btn" id="switchBtn" title="कैमरा बदलें">
             <span>🔄</span><span>बदलें</span>
           </button>
@@ -989,21 +944,21 @@
       </div>
     </section>
 
-    <!-- Gallery Action Sheet (Single vs Batch) -->
+    <!-- Gallery Sheet -->
     <div class="drawer" id="galleryDrawer">
       <div class="drawer-head">
         <span class="drawer-title">गैलरी से चुनें</span>
         <button class="pill-btn" id="closeGalleryBtn">बंद</button>
       </div>
       <button class="act-btn act-blue" id="pickSingleBtn" style="padding:12px;">एक फोटो खोलकर साफ़ व एडिट करें</button>
-      <button class="act-btn act-green" id="pickBatchBtn" style="padding:12px;">Batch Clean: एक साथ कई फोटो ऑटो-क्लीन और सेव करें</button>
-      <div class="note-box">Batch मोड में चुनी गई सभी फोटो आपके अभी के मोड, स्लाइडर और Watermark सेटिंग के साथ अपने आप साफ़ होकर सेव होंगी।</div>
+      <button class="act-btn act-green" id="pickBatchBtn" style="padding:12px;">Batch Clean: एक साथ कई फोटो साफ़ और सेव करें</button>
+      <div class="note-box">Batch मोड में चुनी गई सभी फोटो आपके अभी के मोड, स्लाइडर और Watermark के साथ अपने आप साफ़ होकर सेव होंगी।</div>
     </div>
 
     <!-- Adjustments Drawer -->
     <div class="drawer" id="adjustDrawer">
       <div class="drawer-head">
-        <span class="drawer-title">सफ़ाई और रंग कंट्रोल</span>
+        <span class="drawer-title">ProVisual सफ़ाई कंट्रोल</span>
         <div style="display:flex;gap:6px;">
           <button class="pill-btn" id="resetAdjustBtn">रीसेट</button>
           <button class="pill-btn" id="closeAdjustBtn">बंद</button>
@@ -1011,6 +966,7 @@
       </div>
       <div class="slider-row"><span>ब्राइटनेस</span><input type="range" id="slBrightness" min="-40" max="40" value="0" /><span class="slider-val" id="valBrightness">0</span></div>
       <div class="slider-row"><span>कॉन्ट्रास्ट</span><input type="range" id="slContrast" min="-40" max="40" value="0" /><span class="slider-val" id="valContrast">0</span></div>
+      <div class="slider-row"><span>Local Clarity</span><input type="range" id="slClarity" min="-20" max="50" value="0" /><span class="slider-val" id="valClarity">0</span></div>
       <div class="slider-row"><span>शैडो (अंधेरा)</span><input type="range" id="slShadows" min="-30" max="50" value="0" /><span class="slider-val" id="valShadows">0</span></div>
       <div class="slider-row"><span>हाइलाइट (चमक)</span><input type="range" id="slHighlights" min="-30" max="50" value="0" /><span class="slider-val" id="valHighlights">0</span></div>
       <div class="slider-row"><span>दाने (Denoise)</span><input type="range" id="slDenoise" min="-30" max="50" value="0" /><span class="slider-val" id="valDenoise">0</span></div>
@@ -1031,15 +987,17 @@
     <!-- Settings Drawer -->
     <div class="drawer" id="settingsDrawer">
       <div class="drawer-head">
-        <span class="drawer-title">कैमरा और APK सेटिंग्स</span>
+        <span class="drawer-title">कैमरा और सफ़ाई सेटिंग्स</span>
         <button class="pill-btn" id="closeSettingsBtn">बंद</button>
       </div>
       <div class="setting-row"><span>फोटो खींचते ही ऑटो-सेव</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="autoSaveToggle" checked /><span class="switch"></span></label></div>
+      <div class="setting-row"><span>मल्टी-फ्रेम नॉइज़ सफ़ाई (3 फ्रेम)</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="multiFrameToggle" checked /><span class="switch"></span></label></div>
+      <div class="setting-row"><span>लाइव स्क्रीन पर साफ़ प्रीव्यू</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="liveEnhanceToggle" checked /><span class="switch"></span></label></div>
       <div class="setting-row"><span>शटर साउंड</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="soundToggle" checked /><span class="switch"></span></label></div>
       <div class="setting-row"><span>सेल्फ़ी मिरर सेव</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="mirrorToggle" checked /><span class="switch"></span></label></div>
       <div class="setting-row"><span>स्क्रीन फ़्लैश (सेल्फ़ी)</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="screenFlashToggle" /><span class="switch"></span></label></div>
       <div class="setting-row"><span>Watermark / तारीख स्टैंप</span><label class="toggle-inline"><input type="checkbox" class="switch-input" id="wmToggle" /><span class="switch"></span></label></div>
-      <div class="setting-row"><span>Watermark नाम</span><input type="text" id="wmText" value="CleanCam Pro" maxlength="28" /></div>
+      <div class="setting-row"><span>Watermark नाम</span><input type="text" id="wmText" value="CleanCam Ultra" maxlength="28" /></div>
       <div class="setting-row"><span>Watermark स्थान</span>
         <select id="wmPos">
           <option value="br">नीचे दाईं तरफ़</option>
@@ -1054,16 +1012,14 @@
           <option value="2560">Ultra HD (2560px)</option>
         </select>
       </div>
-      <div class="slider-row" style="padding:4px 2px;"><span>JPEG क्वालिटी %</span><input type="range" id="jpegQSlider" min="60" max="98" value="93" /><span class="slider-val" id="jpegQVal">93</span></div>
-      <div class="slider-row hidden" id="evRow" style="padding:4px 2px;"><span>एक्सपोज़र (EV)</span><input type="range" id="evSlider" min="-2" max="2" step="0.2" value="0" /><span class="slider-val" id="evVal">0</span></div>
+      <div class="slider-row" style="padding:4px 2px;"><span>JPEG क्वालिटी %</span><input type="range" id="jpegQSlider" min="60" max="98" value="94" /><span class="slider-val" id="jpegQVal">94</span></div>
       <div class="note-box">
-        <b>सेव स्थान:</b> Android APK के अंदर फोटो सीधे गैलरी के <b>DCIM/CleanCam</b> फोल्डर में सेव होती हैं। ब्राउज़र में <b>Downloads</b> फोल्डर में सेव होती हैं।<br /><br />
-        <b>ईमानदार सीमा:</b> इस ऑफ़लाइन ऐप में सर्वर/API वाले क्लाउड AI फ़ीचर (Magic Eraser, AI Outpainting, Sky Replace, Face Restore, Live Translate आदि) शामिल नहीं हैं।
+        <b>टिप:</b> स्वाइप करके मोड बदलें, डबल-टैप से फ्रंट/बैक कैमरा बदलें, और <b>✨ 3F</b> ऑन रखकर हाथ थोड़ा स्थिर रखें ताकि 3 फ्रेम मिलकर रात/अंधेरे की फोटो को बिना दानों के साफ़ कर सकें।
       </div>
       <button class="pill-btn" id="resetAllBtn" style="align-self:flex-start;">सभी सेटिंग्स रीसेट करें</button>
     </div>
 
-    <!-- History Drawer (IndexedDB Persistent) -->
+    <!-- History Drawer -->
     <div class="drawer" id="historyDrawer">
       <div class="drawer-head">
         <span class="drawer-title">स्थायी हिस्ट्री (आखिरी 20)</span>
@@ -1073,7 +1029,7 @@
         </div>
       </div>
       <div class="history-grid" id="historyGrid"></div>
-      <div class="note-box" id="historyEmpty">अभी कोई सेव फोटो नहीं है। फोटो खींचते ही यहां स्थायी रूप से सुरक्षित रहेंगी — ऐप बंद करने के बाद भी दिखेंगी।</div>
+      <div class="note-box" id="historyEmpty">अभी कोई सेव फोटो नहीं है। फोटो खींचते ही यहां सुरक्षित रहेंगी।</div>
     </div>
 
     <input type="file" id="nativeInput" accept="image/*" capture="environment" />
@@ -1088,13 +1044,15 @@
       const $ = (id) => document.getElementById(id);
       const isNativeAPK = () => !!(window.AndroidGallery && typeof window.AndroidGallery.isNativeApp === 'function');
 
-      // DOM refs
       const video = $('video'), viewFrame = $('viewFrame'), stage = $('stage');
+      const scenePill = $('scenePill'), modeSplash = $('modeSplash');
       const gridOverlay = $('gridOverlay'), levelBar = $('levelBar'), levelLine = $('levelLine');
       const idGuide = $('idGuide'), idGuideLabel = $('idGuideLabel');
-      const focusRing = $('focusRing'), flashOverlay = $('flashOverlay'), countdownOverlay = $('countdownOverlay');
+      const focusBox = $('focusBox'), quickEvSlider = $('quickEvSlider');
+      const flashOverlay = $('flashOverlay'), countdownOverlay = $('countdownOverlay');
       const fallbackMsg = $('fallbackMsg'), toast = $('toast'), zoomWrap = $('zoomWrap'), zoomSlider = $('zoomSlider');
-      const liveFloatTop = $('liveFloatTop'), camStatusDot = $('camStatusDot'), apkTag = $('apkTag');
+      const liveFloatTop = $('liveFloatTop'), camStatusDot = $('camStatusDot');
+      const shutterOuter = $('shutterOuter'), modeStrip = $('modeStrip'), modeIndicator = $('modeIndicator');
       const previewStage = $('previewStage'), canvasWrap = $('canvasWrap'), previewCanvas = $('previewCanvas');
       const pCtx = previewCanvas.getContext('2d', { willReadFrequently: true });
       const splitLine = $('splitLine'), splitHandle = $('splitHandle'), labelBefore = $('labelBefore'), labelAfter = $('labelAfter');
@@ -1103,28 +1061,29 @@
       const quadOverlay = $('quadOverlay'), quadPoly = $('quadPoly'), quadBar = $('quadBar');
       const toolBar = $('toolBar'), toolHint = $('toolHint');
 
-      const topFlashBtn = $('topFlashBtn'), topGridBtn = $('topGridBtn'), topLevelBtn = $('topLevelBtn');
-      const topTimerBtn = $('topTimerBtn'), topAspectBtn = $('topAspectBtn');
+      const topFlashBtn = $('topFlashBtn'), topMultiBtn = $('topMultiBtn'), topGridBtn = $('topGridBtn');
+      const topLevelBtn = $('topLevelBtn'), topTimerBtn = $('topTimerBtn'), topAspectBtn = $('topAspectBtn');
       const autoSaveQuick = $('autoSaveQuick'), autoSaveToggle = $('autoSaveToggle');
+      const multiFrameToggle = $('multiFrameToggle'), liveEnhanceToggle = $('liveEnhanceToggle');
       const soundToggle = $('soundToggle'), mirrorToggle = $('mirrorToggle'), screenFlashToggle = $('screenFlashToggle');
       const wmToggle = $('wmToggle'), wmText = $('wmText'), wmPos = $('wmPos');
       const qualitySelect = $('qualitySelect'), jpegQSlider = $('jpegQSlider'), jpegQVal = $('jpegQVal');
-      const docBwToggle = $('docBwToggle'), evRow = $('evRow'), evSlider = $('evSlider'), evVal = $('evVal');
+      const docBwToggle = $('docBwToggle');
       const nativeInput = $('nativeInput'), galleryInput = $('galleryInput'), batchInput = $('batchInput');
 
-      // Presets
+      const MODE_ORDER = ['original','auto','sharp','night','doc','whiteboard','beauty','pop','sketch','cartoon','idcard'];
       const MODE_PRESETS = {
-        original:   { label: 'Original',   prefix: 'Orig',  pass: true },
-        auto:       { label: 'Auto Clean', prefix: 'Clean', denoise: 28, sharpness: 24, coring: 4.5, contrast: 12, brightness: 3, shadows: 18, highlights: 24, vibrance: 14, wb: 0.35, levelsBlend: 0.36, dehaze: 6, smooth: 0 },
-        sharp:      { label: 'Ultra Sharp',prefix: 'Sharp', denoise: 40, sharpness: 52, coring: 5.5, contrast: 16, brightness: 2, shadows: 14, highlights: 22, vibrance: 16, wb: 0.30, levelsBlend: 0.40, dehaze: 10, smooth: 0 },
-        night:      { label: 'Night',      prefix: 'Night', denoise: 68, sharpness: 20, coring: 6.5, contrast: 10, brightness: 12, shadows: 40, highlights: 34, vibrance: 14, wb: 0.42, levelsBlend: 0.30, dehaze: 4, smooth: 0 },
-        doc:        { label: 'Document',   prefix: 'Doc',   denoise: 30, sharpness: 56, coring: 5.0, contrast: 28, brightness: 6, shadows: 0, highlights: 0, vibrance: -6, wb: 0.4, levelsBlend: 0.15, doc: true, dehaze: 0, smooth: 0 },
-        whiteboard: { label: 'Whiteboard', prefix: 'Board', denoise: 34, sharpness: 62, coring: 4.8, contrast: 34, brightness: 8, shadows: 0, highlights: 0, vibrance: 6, wb: 0.4, levelsBlend: 0.15, doc: true, board: true, dehaze: 0, smooth: 0 },
-        beauty:     { label: 'Beauty',     prefix: 'Beauty',denoise: 32, sharpness: 14, coring: 7.0, contrast: 6, brightness: 6, shadows: 22, highlights: 18, vibrance: 12, wb: 0.2, levelsBlend: 0.22, dehaze: 0, smooth: 34 },
-        pop:        { label: 'Color Pop',  prefix: 'Pop',   denoise: 22, sharpness: 20, coring: 5.0, contrast: 14, brightness: 2, shadows: 10, highlights: 16, vibrance: 22, wb: 0.25, levelsBlend: 0.26, pop: true, dehaze: 0, smooth: 0 },
-        sketch:     { label: 'Sketch',     prefix: 'Sketch',sketch: true },
-        cartoon:    { label: 'Cartoon',    prefix: 'Cart',  cartoon: true },
-        idcard:     { label: 'ID Card',    prefix: 'IDCard',denoise: 26, sharpness: 48, coring: 5.0, contrast: 22, brightness: 4, shadows: 10, highlights: 16, vibrance: 4, wb: 0.35, levelsBlend: 0.25, dehaze: 4, smooth: 0 }
+        original:   { label: 'Original',   prefix: 'Orig',  pass: true, liveFilter: 'none' },
+        auto:       { label: 'Auto Clean', prefix: 'Clean', denoise: 26, chromaDenoise: 46, sharpness: 26, coring: 4.2, clarity: 20, contrast: 12, brightness: 3, shadows: 20, highlights: 26, vibrance: 15, wb: 0.36, levelsBlend: 0.38, dehaze: 8, smooth: 0, liveFilter: 'contrast(1.06) saturate(1.12) brightness(1.02)' },
+        sharp:      { label: 'Ultra Sharp',prefix: 'Sharp', denoise: 34, chromaDenoise: 52, sharpness: 54, coring: 5.0, clarity: 28, contrast: 15, brightness: 2, shadows: 15, highlights: 24, vibrance: 16, wb: 0.30, levelsBlend: 0.40, dehaze: 12, smooth: 0, liveFilter: 'contrast(1.10) saturate(1.14)' },
+        night:      { label: 'Night',      prefix: 'Night', denoise: 58, chromaDenoise: 78, sharpness: 24, coring: 6.0, clarity: 16, contrast: 10, brightness: 12, shadows: 42, highlights: 36, vibrance: 14, wb: 0.42, levelsBlend: 0.32, dehaze: 6, smooth: 0, liveFilter: 'brightness(1.16) contrast(1.05) saturate(1.08)' },
+        doc:        { label: 'Document',   prefix: 'Doc',   denoise: 28, chromaDenoise: 40, sharpness: 56, coring: 4.8, clarity: 18, contrast: 28, brightness: 6, shadows: 0, highlights: 0, vibrance: -6, wb: 0.4, levelsBlend: 0.15, doc: true, dehaze: 0, smooth: 0, liveFilter: 'contrast(1.22) saturate(0.85) brightness(1.06)' },
+        whiteboard: { label: 'Whiteboard', prefix: 'Board', denoise: 32, chromaDenoise: 45, sharpness: 62, coring: 4.6, clarity: 22, contrast: 34, brightness: 8, shadows: 0, highlights: 0, vibrance: 6, wb: 0.4, levelsBlend: 0.15, doc: true, board: true, dehaze: 0, smooth: 0, liveFilter: 'contrast(1.28) brightness(1.08)' },
+        beauty:     { label: 'Beauty',     prefix: 'Beauty',denoise: 30, chromaDenoise: 50, sharpness: 14, coring: 6.8, clarity: -6, contrast: 6, brightness: 6, shadows: 22, highlights: 20, vibrance: 12, wb: 0.2, levelsBlend: 0.22, dehaze: 0, smooth: 36, liveFilter: 'brightness(1.05) contrast(0.98) saturate(1.08)' },
+        pop:        { label: 'Color Pop',  prefix: 'Pop',   denoise: 22, chromaDenoise: 40, sharpness: 22, coring: 4.8, clarity: 14, contrast: 14, brightness: 2, shadows: 10, highlights: 16, vibrance: 22, wb: 0.25, levelsBlend: 0.26, pop: true, dehaze: 0, smooth: 0, liveFilter: 'contrast(1.08) saturate(1.25)' },
+        sketch:     { label: 'Sketch',     prefix: 'Sketch',sketch: true, liveFilter: 'grayscale(1) contrast(1.45)' },
+        cartoon:    { label: 'Cartoon',    prefix: 'Cart',  cartoon: true, liveFilter: 'saturate(1.45) contrast(1.2)' },
+        idcard:     { label: 'ID Card',    prefix: 'IDCard',denoise: 26, chromaDenoise: 40, sharpness: 48, coring: 4.8, clarity: 16, contrast: 22, brightness: 4, shadows: 10, highlights: 16, vibrance: 4, wb: 0.35, levelsBlend: 0.25, dehaze: 4, smooth: 0, liveFilter: 'contrast(1.12)' }
       };
 
       const ASPECT_OPTIONS = ['3:4', '4:3', '1:1', '16:9', 'full'];
@@ -1132,27 +1091,30 @@
       const CROP_LABELS = { orig: 'मूल', '4:3': '4:3', '3:4': '3:4', '1:1': '1:1', '16:9': '16:9' };
       const TIMER_OPTIONS = [0, 3, 5, 10];
       const BURST_OPTIONS = [1, 3, 5];
-      const STORAGE_KEY = 'cleancam_pro_settings_v3';
+      const STORAGE_KEY = 'cleancam_ultra_settings_v4';
 
       const state = {
         stream: null, track: null, caps: {},
         facingMode: 'environment', torchOn: false, screenFlash: false,
+        multiFrame: true, liveEnhance: true,
         gridOn: false, levelOn: false, soundOn: true, mirrorFront: true, autoSave: true,
-        wmOn: false, wmText: 'CleanCam Pro', wmPos: 'br',
+        wmOn: false, wmText: 'CleanCam Ultra', wmPos: 'br', wmTimestamp: '',
         timerSec: 0, burstCount: 1, aspectMode: '3:4',
-        maxSaveSize: 1920, jpegQ: 93, mode: 'auto', docBW: false,
+        maxSaveSize: 1920, jpegQ: 94, mode: 'auto', docBW: false,
         zoom: 1, hwZoomSupported: false, hwTorchSupported: false,
         isPreview: false, countingDown: false,
         rotation: 0, flipH: false, cropMode: 'orig',
-        compareOn: true, splitPos: 0.5, holdingOriginal: false, zoomInspect: false,
-        activeTool: 'none', // 'none' | 'quad' | 'blur' | 'redeye' | 'pop'
+        compareOn: true, splitPos: 0.5, holdingOriginal: false,
+        zoomInspect: false, panX: 0, panY: 0,
+        activeTool: 'none',
         popHue: 0, popSatMin: 0.16, popTol: 26, brushSize: 28,
         dirtyExport: false, lastBlob: null, lastFileName: 'CleanCam.jpg',
         lastScore: null, idFrontCanvas: null,
         qrScanning: false, qrTimer: null,
         voiceActive: false, speechRec: null,
+        sceneBoost: { shadows: 0, highlights: 0, denoise: 0, clarity: 0 },
         corners: [{x:0.08,y:0.08},{x:0.92,y:0.08},{x:0.92,y:0.92},{x:0.08,y:0.92}],
-        adj: { brightness:0, contrast:0, shadows:0, highlights:0, denoise:0, sharpness:0, vibrance:0, warmth:0, tint:0, dehaze:0, smooth:0 }
+        adj: { brightness:0, contrast:0, clarity:0, shadows:0, highlights:0, denoise:0, sharpness:0, vibrance:0, warmth:0, tint:0, dehaze:0, smooth:0 }
       };
 
       let sourceCanvas = null, rawCanvas = null, previewSrcCanvas = null;
@@ -1160,14 +1122,14 @@
       let afterCanvas = document.createElement('canvas');
       let previewSrcImgData = null;
       let undoStack = [];
-      let renderTimer = null, wakeLock = null, audioCtx = null, dbPromise = null;
+      let renderTimer = null, sceneTimer = null, wakeLock = null, audioCtx = null, dbPromise = null;
       let historyList = [];
 
-      // ---------- Settings Storage ----------
+      // ---------- Settings ----------
       function loadSettings() {
         try {
           const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-          ['autoSave','gridOn','levelOn','soundOn','mirrorFront','screenFlash','docBW','wmOn'].forEach(k => {
+          ['autoSave','multiFrame','liveEnhance','gridOn','levelOn','soundOn','mirrorFront','screenFlash','docBW','wmOn'].forEach(k => {
             if (typeof s[k] === 'boolean') state[k] = s[k];
           });
           if (MODE_PRESETS[s.mode]) state.mode = s.mode;
@@ -1184,9 +1146,10 @@
       function persistSettings() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            autoSave: state.autoSave, gridOn: state.gridOn, levelOn: state.levelOn,
-            soundOn: state.soundOn, mirrorFront: state.mirrorFront, screenFlash: state.screenFlash,
-            docBW: state.docBW, wmOn: state.wmOn, wmText: state.wmText, wmPos: state.wmPos,
+            autoSave: state.autoSave, multiFrame: state.multiFrame, liveEnhance: state.liveEnhance,
+            gridOn: state.gridOn, levelOn: state.levelOn, soundOn: state.soundOn,
+            mirrorFront: state.mirrorFront, screenFlash: state.screenFlash, docBW: state.docBW,
+            wmOn: state.wmOn, wmText: state.wmText, wmPos: state.wmPos,
             mode: state.mode, aspectMode: state.aspectMode, maxSaveSize: state.maxSaveSize,
             jpegQ: state.jpegQ, popTol: state.popTol, brushSize: state.brushSize
           }));
@@ -1194,6 +1157,7 @@
       }
       function syncControlsFromState() {
         autoSaveQuick.checked = state.autoSave; autoSaveToggle.checked = state.autoSave;
+        multiFrameToggle.checked = state.multiFrame; liveEnhanceToggle.checked = state.liveEnhance;
         soundToggle.checked = state.soundOn; mirrorToggle.checked = state.mirrorFront;
         screenFlashToggle.checked = state.screenFlash; docBwToggle.checked = state.docBW;
         wmToggle.checked = state.wmOn; wmText.value = state.wmText; wmPos.value = state.wmPos;
@@ -1201,44 +1165,65 @@
         jpegQSlider.value = String(state.jpegQ); jpegQVal.textContent = String(state.jpegQ);
         $('slPopTol').value = String(state.popTol); $('valPopTol').textContent = String(state.popTol);
         $('slBrush').value = String(state.brushSize); $('valBrush').textContent = String(state.brushSize);
+        topMultiBtn.classList.toggle('active', state.multiFrame);
+        topMultiBtn.textContent = state.multiFrame ? '✨ 3F' : '✨ 1F';
         gridOverlay.classList.toggle('show', state.gridOn); topGridBtn.classList.toggle('active', state.gridOn);
         levelBar.classList.toggle('show', state.levelOn); topLevelBtn.classList.toggle('active', state.levelOn);
         topTimerBtn.textContent = `⏱ ${state.timerSec}s`; topTimerBtn.classList.toggle('active', state.timerSec > 0);
         topAspectBtn.textContent = state.aspectMode === 'full' ? 'Full' : state.aspectMode;
-        $('burstBtn').textContent = `Burst: ${state.burstCount}`;
+        $('burstBtn').textContent = `Best Take: ${state.burstCount}`;
         $('burstBtn').classList.toggle('active', state.burstCount > 1);
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+        updateModeIndicator(false);
+        applyLiveVideoFilter();
         updateIdGuide(); updateFlashUI(); applyViewFrameAspect(); updateSliderUI();
-        if (isNativeAPK()) apkTag.classList.remove('hidden');
       }
       function updateSliderUI() {
         const pairs = [
           ['slBrightness','valBrightness','brightness'], ['slContrast','valContrast','contrast'],
-          ['slShadows','valShadows','shadows'], ['slHighlights','valHighlights','highlights'],
-          ['slDenoise','valDenoise','denoise'], ['slSharpness','valSharpness','sharpness'],
-          ['slVibrance','valVibrance','vibrance'], ['slWarmth','valWarmth','warmth'],
-          ['slTint','valTint','tint'], ['slDehaze','valDehaze','dehaze'], ['slSmooth','valSmooth','smooth']
+          ['slClarity','valClarity','clarity'], ['slShadows','valShadows','shadows'],
+          ['slHighlights','valHighlights','highlights'], ['slDenoise','valDenoise','denoise'],
+          ['slSharpness','valSharpness','sharpness'], ['slVibrance','valVibrance','vibrance'],
+          ['slWarmth','valWarmth','warmth'], ['slTint','valTint','tint'],
+          ['slDehaze','valDehaze','dehaze'], ['slSmooth','valSmooth','smooth']
         ];
         pairs.forEach(([s,v,k]) => {
           $(s).value = state.adj[k];
           $(v).textContent = (state.adj[k] > 0 ? '+' : '') + state.adj[k];
         });
       }
+
+      // Sliding Mode Pill Animation
+      function updateModeIndicator(scrollIntoView = true) {
+        const activeBtn = modeStrip.querySelector(`.mode-btn[data-mode="${state.mode}"]`);
+        if (!activeBtn) return;
+        modeIndicator.style.width = activeBtn.offsetWidth + 'px';
+        modeIndicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+        if (scrollIntoView) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+
+      function applyLiveVideoFilter() {
+        if (!state.liveEnhance) { video.style.filter = 'none'; return; }
+        const preset = MODE_PRESETS[state.mode] || MODE_PRESETS.auto;
+        video.style.filter = preset.liveFilter || 'none';
+      }
+
       function updateIdGuide() {
         const show = !state.isPreview && state.mode === 'idcard';
         idGuide.classList.toggle('show', show);
         idGuideLabel.textContent = state.idFrontCanvas ? 'अब पीछे (Back) वाला हिस्सा रखें' : 'आगे (Front) वाला हिस्सा रखें';
       }
 
-      // ---------- UI Utils ----------
+      // ---------- UI Helpers ----------
       function showToast(msg, type = 'ok', dur = 2300) {
         toast.textContent = msg;
-        toast.className = 'toast' + (type === 'error' ? ' error' : type === 'info' ? ' info' : '');
-        toast.style.display = 'block';
+        toast.className = 'toast show' + (type === 'error' ? ' error' : type === 'info' ? ' info' : '');
         clearTimeout(toast._t);
-        toast._t = setTimeout(() => { toast.style.display = 'none'; }, dur);
+        toast._t = setTimeout(() => { toast.classList.remove('show'); }, dur);
       }
-      function playBeep(freq = 820, dur = 0.055, vol = 0.07) {
+      function playBeep(freq = 860, dur = 0.05, vol = 0.06) {
         if (!state.soundOn) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1248,10 +1233,10 @@
         } catch (_) {}
       }
       function playShutterSound() {
-        playBeep(1100, 0.035, 0.09);
-        setTimeout(() => playBeep(620, 0.04, 0.06), 45);
+        playBeep(1180, 0.032, 0.08);
+        setTimeout(() => playBeep(680, 0.04, 0.05), 42);
       }
-      function flashEffect(ms = 130) {
+      function flashEffect(ms = 120) {
         flashOverlay.classList.add('show');
         setTimeout(() => flashOverlay.classList.remove('show'), ms);
       }
@@ -1272,17 +1257,65 @@
         if (open) $(id).classList.add('show');
       }
 
+      // ---------- Live AI Scene Optimizer (#14) ----------
+      function startSceneAnalyzer() {
+        clearInterval(sceneTimer);
+        const probe = document.createElement('canvas');
+        probe.width = 64; probe.height = 64;
+        const px = probe.getContext('2d', { willReadFrequently: true });
+        sceneTimer = setInterval(() => {
+          if (state.isPreview || !state.stream || !video.videoWidth) return;
+          try {
+            px.drawImage(video, 0, 0, 64, 64);
+            const d = px.getImageData(0, 0, 64, 64).data;
+            let sumL = 0, bright = 0, dark = 0, edges = 0;
+            for (let y = 1; y < 63; y++) {
+              for (let x = 1; x < 63; x++) {
+                const i = (y * 64 + x) * 4;
+                const l = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+                const lx = 0.299 * d[i+4] + 0.587 * d[i+5] + 0.114 * d[i+6];
+                sumL += l;
+                if (l > 235) bright++;
+                if (l < 35) dark++;
+                if (Math.abs(l - lx) > 36) edges++;
+              }
+            }
+            const n = 62 * 62;
+            const avg = sumL / n;
+            const brightPct = bright / n;
+            const darkPct = dark / n;
+            const edgePct = edges / n;
+
+            if (avg < 62 || darkPct > 0.45) {
+              scenePill.textContent = '🌙 लो-लाइट सीन';
+              scenePill.classList.add('active-scene');
+              state.sceneBoost = { shadows: 14, highlights: 6, denoise: 16, clarity: 4 };
+            } else if (brightPct > 0.14 && darkPct > 0.16) {
+              scenePill.textContent = '☀ हाई-HDR सीन';
+              scenePill.classList.add('active-scene');
+              state.sceneBoost = { shadows: 12, highlights: 18, denoise: 4, clarity: 8 };
+            } else if (edgePct > 0.24 && avg > 135) {
+              scenePill.textContent = '📄 टेक्स्ट / डिटेल';
+              scenePill.classList.add('active-scene');
+              state.sceneBoost = { shadows: 0, highlights: 8, denoise: 0, clarity: 12 };
+            } else {
+              scenePill.textContent = '✨ क्लियर सीन';
+              scenePill.classList.remove('active-scene');
+              state.sceneBoost = { shadows: 4, highlights: 6, denoise: 4, clarity: 6 };
+            }
+          } catch (_) {}
+        }, 900);
+      }
+
       // ---------- IndexedDB Persistent History ----------
       function openDB() {
         if (dbPromise) return dbPromise;
         dbPromise = new Promise((resolve) => {
           if (!window.indexedDB) { resolve(null); return; }
-          const req = indexedDB.open('cleancam_pro_db', 1);
+          const req = indexedDB.open('cleancam_ultra_db', 1);
           req.onupgradeneeded = () => {
             const db = req.result;
-            if (!db.objectStoreNames.contains('photos')) {
-              db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
-            }
+            if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
           };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => resolve(null);
@@ -1292,40 +1325,36 @@
       async function loadHistoryDB() {
         const db = await openDB();
         if (!db) return;
-        const tx = db.transaction('photos', 'readonly');
-        const req = tx.objectStore('photos').getAll();
+        const req = db.transaction('photos', 'readonly').objectStore('photos').getAll();
         req.onsuccess = () => {
           historyList = (req.result || []).sort((a,b) => b.id - a.id).slice(0, 20);
           renderHistoryUI();
         };
       }
-      async function saveToHistoryDB(blob, fileName, expCanvas, modeLabel, score) {
+      async function saveToHistoryDB(blob, fileName, expCanvas, modeLabel) {
         const th = document.createElement('canvas');
         const k = 160 / Math.max(expCanvas.width, expCanvas.height);
         th.width = Math.max(1, Math.round(expCanvas.width * k));
         th.height = Math.max(1, Math.round(expCanvas.height * k));
         th.getContext('2d').drawImage(expCanvas, 0, 0, th.width, th.height);
         const rec = {
-          blob, fileName, modeLabel, score: score || null,
+          blob, fileName, modeLabel,
           thumbUrl: th.toDataURL('image/jpeg', 0.72),
           time: new Date().toLocaleTimeString('hi-IN', { hour:'2-digit', minute:'2-digit' })
         };
         const db = await openDB();
         if (db) {
-          await new Promise((resolve) => {
+          await new Promise((res) => {
             const tx = db.transaction('photos', 'readwrite');
-            const store = tx.objectStore('photos');
-            store.add(rec);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
+            tx.objectStore('photos').add(rec);
+            tx.oncomplete = res; tx.onerror = res;
           });
-          // Trim beyond 20
           const tx2 = db.transaction('photos', 'readwrite');
-          const store2 = tx2.objectStore('photos');
-          const allReq = store2.getAll();
-          allReq.onsuccess = () => {
-            const sorted = (allReq.result || []).sort((a,b) => b.id - a.id);
-            sorted.slice(20).forEach(old => store2.delete(old.id));
+          const st2 = tx2.objectStore('photos');
+          const all = st2.getAll();
+          all.onsuccess = () => {
+            const sorted = (all.result || []).sort((a,b) => b.id - a.id);
+            sorted.slice(20).forEach(old => st2.delete(old.id));
             historyList = sorted.slice(0, 20);
             renderHistoryUI();
           };
@@ -1345,8 +1374,7 @@
             tx.oncomplete = res; tx.onerror = res;
           });
         }
-        historyList = [];
-        renderHistoryUI();
+        historyList = []; renderHistoryUI();
       }
       function renderHistoryUI() {
         const grid = $('historyGrid'), empty = $('historyEmpty'), badge = $('historyCount');
@@ -1366,16 +1394,12 @@
           const img = document.createElement('img'); img.src = item.thumbUrl; img.alt = item.modeLabel || '';
           const sp = document.createElement('span'); sp.textContent = item.time || '';
           d.appendChild(img); d.appendChild(sp);
-          // Fix v2 bug: open saved history image in Original mode WITHOUT auto-recleaning or auto-saving duplicate
-          d.addEventListener('click', () => {
-            closeDrawers();
-            loadFileIntoEditor(item.blob, false, 'original');
-          });
+          d.addEventListener('click', () => { closeDrawers(); loadFileIntoEditor(item.blob, false, 'original'); });
           grid.appendChild(d);
         });
       }
 
-      // ---------- Aspect Frame ----------
+      // ---------- Aspect & Camera ----------
       function parseRatio(r) {
         if (!r || r === 'full' || r === 'orig') return null;
         const [a,b] = r.split(':').map(Number);
@@ -1393,9 +1417,9 @@
         viewFrame.style.height = Math.round(h) + 'px';
       }
 
-      // ---------- Camera & Hardware ----------
       async function stopCamera() {
         stopQRScanner();
+        clearInterval(sceneTimer);
         if (state.stream) {
           state.stream.getTracks().forEach(t => t.stop());
           state.stream = null; state.track = null;
@@ -1404,13 +1428,9 @@
       }
       async function startCamera() {
         await stopCamera();
-        camStatusDot.style.background = '#f59e0b';
-        if (isNativeAPK()) {
-          try { window.AndroidGallery.requestCameraPermission(); } catch (_) {}
-        }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showFallback(); return;
-        }
+        camStatusDot.classList.remove('ready');
+        if (isNativeAPK()) { try { window.AndroidGallery.requestCameraPermission(); } catch (_) {} }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showFallback(); return; }
         const list = [
           { video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false },
           { video: { facingMode: state.facingMode }, audio: false },
@@ -1424,8 +1444,9 @@
             detectCaps();
             viewFrame.classList.remove('hidden'); fallbackMsg.classList.remove('show');
             zoomWrap.classList.remove('hidden'); liveFloatTop.classList.remove('hidden');
-            camStatusDot.style.background = '#22c55e';
-            applyVideoTransform(); applyViewFrameAspect(); updateIdGuide(); requestWakeLock();
+            camStatusDot.classList.add('ready');
+            applyVideoTransform(); applyLiveVideoFilter(); applyViewFrameAspect(); updateIdGuide();
+            startSceneAnalyzer(); requestWakeLock();
             return;
           } catch (_) {}
         }
@@ -1433,11 +1454,10 @@
       }
       function showFallback() {
         viewFrame.classList.add('hidden'); zoomWrap.classList.add('hidden'); liveFloatTop.classList.add('hidden');
-        fallbackMsg.classList.add('show'); camStatusDot.style.background = '#ef4444';
+        fallbackMsg.classList.add('show'); camStatusDot.classList.remove('ready');
       }
       function detectCaps() {
         state.caps = {}; state.hwZoomSupported = false; state.hwTorchSupported = false;
-        evRow.classList.add('hidden');
         if (!state.track || typeof state.track.getCapabilities !== 'function') return;
         try {
           const caps = state.track.getCapabilities() || {};
@@ -1449,15 +1469,14 @@
             zoomSlider.step = String(caps.zoom.step || 0.1);
             state.zoom = Math.max(caps.zoom.min || 1, Math.min(state.zoom, caps.zoom.max));
           } else {
-            zoomSlider.min = '1'; zoomSlider.max = '4'; zoomSlider.step = '0.1'; state.zoom = 1;
+            zoomSlider.min = '1'; zoomSlider.max = '5'; zoomSlider.step = '0.1'; state.zoom = 1;
           }
           zoomSlider.value = String(state.zoom);
           if (caps.exposureCompensation && caps.exposureCompensation.max > caps.exposureCompensation.min) {
-            evSlider.min = String(caps.exposureCompensation.min);
-            evSlider.max = String(caps.exposureCompensation.max);
-            evSlider.step = String(caps.exposureCompensation.step || 0.2);
-            evSlider.value = '0'; evVal.textContent = '0';
-            evRow.classList.remove('hidden');
+            quickEvSlider.min = String(caps.exposureCompensation.min);
+            quickEvSlider.max = String(caps.exposureCompensation.max);
+            quickEvSlider.step = String(caps.exposureCompensation.step || 0.2);
+            quickEvSlider.value = '0';
           }
         } catch (_) {}
         updateFlashUI();
@@ -1487,48 +1506,91 @@
       async function setZoom(val) {
         const z = Math.max(Number(zoomSlider.min), Math.min(Number(zoomSlider.max), Number(val)));
         state.zoom = z; zoomSlider.value = String(z);
-        document.querySelectorAll('.zoom-pill').forEach(p => p.classList.toggle('active', Math.abs(Number(p.dataset.z) - z) < 0.08));
+        document.querySelectorAll('.zoom-pill').forEach(p => p.classList.toggle('active', Math.abs(Number(p.dataset.z) - z) < 0.12));
         if (state.hwZoomSupported && state.track) {
           try { await state.track.applyConstraints({ advanced: [{ zoom: z }] }); } catch (_) { state.hwZoomSupported = false; }
         }
         applyVideoTransform();
       }
 
-      // Live Pinch-to-Zoom + Tap-to-Focus
+      // Live Gestures: Pinch-to-Zoom, Swipe Left/Right to Change Mode, Double-Tap to Flip Camera, Tap-to-Focus
       let pinchStartDist = 0, pinchStartZoom = 1, wasPinching = false;
+      let swipeStartX = 0, swipeStartY = 0, lastTapTime = 0;
+
       viewFrame.addEventListener('touchstart', (e) => {
         if (e.touches.length === 2) {
           wasPinching = true;
           pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
           pinchStartZoom = state.zoom;
+        } else if (e.touches.length === 1) {
+          swipeStartX = e.touches[0].clientX;
+          swipeStartY = e.touches[0].clientY;
         }
       }, { passive: true });
+
       viewFrame.addEventListener('touchmove', (e) => {
         if (e.touches.length === 2 && pinchStartDist > 10) {
           const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
           setZoom(pinchStartZoom * (d / pinchStartDist));
         }
       }, { passive: true });
+
       viewFrame.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0 && !wasPinching && e.changedTouches.length === 1 && !state.isPreview) {
+          const dx = e.changedTouches[0].clientX - swipeStartX;
+          const dy = e.changedTouches[0].clientY - swipeStartY;
+          if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            const curIdx = MODE_ORDER.indexOf(state.mode);
+            const nextIdx = dx < 0
+              ? Math.min(MODE_ORDER.length - 1, curIdx + 1)
+              : Math.max(0, curIdx - 1);
+            if (nextIdx !== curIdx) selectMode(MODE_ORDER[nextIdx], true);
+          }
+        }
         if (e.touches.length === 0) setTimeout(() => { wasPinching = false; }, 120);
       });
 
       viewFrame.addEventListener('pointerdown', async (e) => {
-        if (state.isPreview || !state.stream || wasPinching) return;
+        if (state.isPreview || !state.stream || wasPinching || e.target === quickEvSlider) return;
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          lastTapTime = 0;
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          state.zoom = 1;
+          startCamera();
+          return;
+        }
+        lastTapTime = now;
+
         const rect = viewFrame.getBoundingClientRect();
-        const x = e.clientX - rect.left, y = e.clientY - rect.top;
-        focusRing.style.left = `${x}px`; focusRing.style.top = `${y}px`; focusRing.classList.add('show');
-        clearTimeout(focusRing._t); focusRing._t = setTimeout(() => focusRing.classList.remove('show'), 700);
+        const x = Math.max(42, Math.min(rect.width - 54, e.clientX - rect.left));
+        const y = Math.max(42, Math.min(rect.height - 42, e.clientY - rect.top));
+        focusBox.style.left = `${x}px`;
+        focusBox.style.top = `${y}px`;
+        focusBox.classList.add('show');
+        clearTimeout(focusBox._t);
+        focusBox._t = setTimeout(() => focusBox.classList.remove('show'), 2200);
+
         if (state.track && state.caps.focusMode && state.caps.focusMode.includes('single-shot')) {
           try {
             await state.track.applyConstraints({
-              advanced: [{ focusMode: 'single-shot', pointsOfInterest: [{ x: Math.max(0,Math.min(1,x/rect.width)), y: Math.max(0,Math.min(1,y/rect.height)) }] }]
+              advanced: [{ focusMode: 'single-shot', pointsOfInterest: [{ x: x / rect.width, y: y / rect.height }] }]
             });
           } catch (_) {}
         }
       });
 
-      // Live Horizon Level Sensor (#44)
+      quickEvSlider.addEventListener('input', async (e) => {
+        e.stopPropagation();
+        clearTimeout(focusBox._t);
+        focusBox._t = setTimeout(() => focusBox.classList.remove('show'), 2200);
+        const v = Number(quickEvSlider.value);
+        if (state.track && state.caps.exposureCompensation) {
+          try { await state.track.applyConstraints({ advanced: [{ exposureCompensation: v }] }); } catch (_) {}
+        }
+      });
+
+      // Horizon Level
       window.addEventListener('deviceorientation', (e) => {
         if (!state.levelOn || state.isPreview) return;
         const roll = typeof e.gamma === 'number' ? Math.max(-45, Math.min(45, e.gamma)) : 0;
@@ -1536,100 +1598,66 @@
         levelLine.classList.toggle('balanced', Math.abs(roll) < 1.8);
       });
 
-      // QR / Barcode Scanner (#21 — native BarcodeDetector if WebView supports)
+      // QR & Voice
       async function toggleQRScanner() {
         if (state.qrScanning) { stopQRScanner(); return; }
-        if (!('BarcodeDetector' in window)) {
-          showToast('इस फोन के WebView में बिल्ट-इन QR स्कैन उपलब्ध नहीं है', 'error', 2800);
-          return;
-        }
+        if (!('BarcodeDetector' in window)) { showToast('इस ब्राउज़र/WebView में QR स्कैन उपलब्ध नहीं है', 'error', 2600); return; }
         try {
           const detector = new BarcodeDetector();
-          state.qrScanning = true;
-          $('qrBtn').classList.add('warn');
+          state.qrScanning = true; $('qrBtn').classList.add('warn');
           showToast('QR कोड कैमरे के सामने लाएं...', 'info', 2000);
           const scanLoop = async () => {
             if (!state.qrScanning || state.isPreview) return;
             try {
               if (video.videoWidth > 0) {
                 const codes = await detector.detect(video);
-                if (codes && codes.length) {
-                  const raw = codes[0].rawValue || '';
-                  if (raw) {
-                    $('qrText').textContent = raw;
-                    $('qrBanner').classList.add('show');
-                    playBeep(1000, 0.08, 0.08);
-                    stopQRScanner();
-                    return;
-                  }
+                if (codes && codes.length && codes[0].rawValue) {
+                  $('qrText').textContent = codes[0].rawValue;
+                  $('qrBanner').classList.add('show');
+                  playBeep(1040, 0.08, 0.08);
+                  stopQRScanner(); return;
                 }
               }
             } catch (_) {}
             state.qrTimer = setTimeout(scanLoop, 380);
           };
           scanLoop();
-        } catch (_) {
-          showToast('QR स्कैन शुरू नहीं हो सका', 'error');
-        }
+        } catch (_) { showToast('QR स्कैन शुरू नहीं हो सका', 'error'); }
       }
-      function stopQRScanner() {
-        state.qrScanning = false;
-        clearTimeout(state.qrTimer);
-        $('qrBtn').classList.remove('warn');
-      }
+      function stopQRScanner() { state.qrScanning = false; clearTimeout(state.qrTimer); $('qrBtn').classList.remove('warn'); }
 
-      // Voice Shutter (#46)
       function toggleVoiceShutter() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          showToast('इस डिवाइस/WebView पर Voice Shutter उपलब्ध नहीं है', 'error', 2800);
-          return;
-        }
+        if (!SR) { showToast('इस डिवाइस पर Voice Shutter उपलब्ध नहीं है', 'error', 2600); return; }
         if (state.voiceActive) {
-          state.voiceActive = false;
-          try { state.speechRec && state.speechRec.stop(); } catch (_) {}
-          $('voiceBtn').classList.remove('warn');
-          showToast('Voice Shutter बंद', 'info', 1400);
-          return;
+          state.voiceActive = false; try { state.speechRec && state.speechRec.stop(); } catch (_) {}
+          $('voiceBtn').classList.remove('warn'); showToast('Voice Shutter बंद', 'info', 1400); return;
         }
-        if (isNativeAPK()) {
-          try { window.AndroidGallery.requestAudioPermission(); } catch (_) {}
-        }
+        if (isNativeAPK()) { try { window.AndroidGallery.requestAudioPermission(); } catch (_) {} }
         try {
           const rec = new SR();
           rec.continuous = true; rec.interimResults = true; rec.lang = 'hi-IN';
           rec.onresult = (ev) => {
             const last = ev.results[ev.results.length - 1][0].transcript.toLowerCase();
-            if (/(click|photo|shoot|cheese|क्लिक|फोटो|फ़ोटो|खींचो)/.test(last) && !state.isPreview && !state.countingDown) {
-              runCaptureSequence();
-            }
+            if (/(click|photo|shoot|cheese|क्लिक|फोटो|फ़ोटो|खींचो)/.test(last) && !state.isPreview && !state.countingDown) runCaptureSequence();
           };
           rec.onend = () => { if (state.voiceActive) { try { rec.start(); } catch (_) {} } };
-          rec.onerror = () => {
-            state.voiceActive = false; $('voiceBtn').classList.remove('warn');
-            showToast('माइक परमिशन या इंटरनेट नहीं मिला', 'error', 2400);
-          };
-          rec.start();
-          state.speechRec = rec; state.voiceActive = true;
-          $('voiceBtn').classList.add('warn');
-          showToast('बोलें: "क्लिक" या "फोटो"', 'info', 2500);
-        } catch (_) {
-          showToast('Voice Shutter शुरू नहीं हो सका', 'error');
-        }
+          rec.onerror = () => { state.voiceActive = false; $('voiceBtn').classList.remove('warn'); showToast('माइक परमिशन या इंटरनेट नहीं मिला', 'error', 2400); };
+          rec.start(); state.speechRec = rec; state.voiceActive = true;
+          $('voiceBtn').classList.add('warn'); showToast('बोलें: "क्लिक" या "फोटो"', 'info', 2500);
+        } catch (_) { showToast('Voice Shutter शुरू नहीं हो सका', 'error'); }
       }
 
-      // ---------- Sharpness & Quality Score (#50 & #31) ----------
+      // ---------- Quality Score & Multi-Frame Motion-Safe Stacking ----------
       function computeQualityScore(canvasOrImgData) {
         let imgData;
-        if (canvasOrImgData instanceof ImageData) {
-          imgData = canvasOrImgData;
-        } else {
+        if (canvasOrImgData instanceof ImageData) imgData = canvasOrImgData;
+        else {
           const c = document.createElement('canvas');
-          const k = 240 / Math.max(canvasOrImgData.width, canvasOrImgData.height);
+          const k = 220 / Math.max(canvasOrImgData.width, canvasOrImgData.height);
           c.width = Math.max(8, Math.round(canvasOrImgData.width * k));
           c.height = Math.max(8, Math.round(canvasOrImgData.height * k));
-          const cx = c.getContext('2d');
-          cx.drawImage(canvasOrImgData, 0, 0, c.width, c.height);
+          const cx = c.getContext('2d'); cx.drawImage(canvasOrImgData, 0, 0, c.width, c.height);
           imgData = cx.getImageData(0, 0, c.width, c.height);
         }
         const { width: w, height: h, data } = imgData;
@@ -1641,8 +1669,7 @@
           if (l < 18) darkCnt++;
           if (l > 246) brightCnt++;
         }
-        const n = w * h;
-        const meanL = sumL / n;
+        const n = w * h, meanL = sumL / n;
         let lapSum = 0, lapSq = 0, cnt = 0;
         for (let y = 1; y < h - 1; y++) {
           for (let x = 1; x < w - 1; x++) {
@@ -1653,19 +1680,65 @@
         }
         const lapMean = lapSum / Math.max(1, cnt);
         const lapVar = Math.max(0, lapSq / Math.max(1, cnt) - lapMean * lapMean);
-
-        const sharpScore = Math.min(100, (lapVar / 450) * 100);
-        const expPenalty = Math.abs(meanL - 128) * 0.35 + (darkCnt / n) * 45 + (brightCnt / n) * 55;
-        const score = Math.round(Math.max(10, Math.min(99, sharpScore * 0.65 + (100 - expPenalty) * 0.35)));
-        let label = 'साफ़ • बढ़िया';
-        let cls = 'good';
-        if (lapVar < 65) { label = 'हल्की धुंधली'; cls = 'bad'; }
-        else if (meanL < 62) { label = 'अंधेरी है'; cls = 'warn'; }
-        else if (score < 62) { label = 'ठीक-ठाक'; cls = 'warn'; }
+        const sharpScore = Math.min(100, (lapVar / 420) * 100);
+        const expPenalty = Math.abs(meanL - 128) * 0.32 + (darkCnt / n) * 42 + (brightCnt / n) * 52;
+        const score = Math.round(Math.max(12, Math.min(99, sharpScore * 0.65 + (100 - expPenalty) * 0.35)));
+        let label = 'Ultra साफ़', cls = 'good';
+        if (lapVar < 60) { label = 'हल्की धुंधली'; cls = 'bad'; }
+        else if (meanL < 60) { label = 'अंधेरी है'; cls = 'warn'; }
+        else if (score < 64) { label = 'ठीक-ठाक'; cls = 'warn'; }
         return { score, lapVar, meanL, label, cls };
       }
 
-      // ---------- Capture / Burst / ID Card ----------
+      // Motion-Safe 3-Frame Temporal Noise Reduction (Cuts sensor grain without ghosting!)
+      function stackMultiFrames(frames) {
+        if (!frames || frames.length <= 1) return frames[0];
+        const base = frames[0];
+        const w = base.width, h = base.height;
+        const baseCtx = base.getContext('2d', { willReadFrequently: true });
+        const baseImg = baseCtx.getImageData(0, 0, w, h);
+        const bd = baseImg.data;
+        const len = bd.length;
+
+        const sumR = new Float32Array(w * h);
+        const sumG = new Float32Array(w * h);
+        const sumB = new Float32Array(w * h);
+        const wTot = new Float32Array(w * h);
+
+        for (let i = 0, p = 0; i < len; i += 4, p++) {
+          sumR[p] = bd[i] * 1.35;
+          sumG[p] = bd[i+1] * 1.35;
+          sumB[p] = bd[i+2] * 1.35;
+          wTot[p] = 1.35;
+        }
+
+        for (let f = 1; f < frames.length; f++) {
+          const fc = frames[f];
+          if (fc.width !== w || fc.height !== h) continue;
+          const fd = fc.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+          for (let i = 0, p = 0; i < len; i += 4, p++) {
+            const diff = (Math.abs(fd[i] - bd[i]) + Math.abs(fd[i+1] - bd[i+1]) + Math.abs(fd[i+2] - bd[i+2])) / 3;
+            // Reject moving objects (> 24 diff) so there is zero motion ghosting
+            if (diff < 24) {
+              const wt = 1 - diff / 24;
+              sumR[p] += fd[i] * wt;
+              sumG[p] += fd[i+1] * wt;
+              sumB[p] += fd[i+2] * wt;
+              wTot[p] += wt;
+            }
+          }
+        }
+
+        for (let i = 0, p = 0; i < len; i += 4, p++) {
+          const inv = 1 / wTot[p];
+          bd[i] = sumR[p] * inv;
+          bd[i+1] = sumG[p] * inv;
+          bd[i+2] = sumB[p] * inv;
+        }
+        baseCtx.putImageData(baseImg, 0, 0);
+        return base;
+      }
+
       function grabVideoFrameCanvas() {
         const vw = video.videoWidth, vh = video.videoHeight;
         if (!vw || !vh) return null;
@@ -1693,17 +1766,20 @@
         if (state.timerSec > 0) {
           state.countingDown = true; countdownOverlay.classList.add('show');
           for (let s = state.timerSec; s > 0; s--) {
-            countdownOverlay.textContent = String(s); playBeep(720, 0.06, 0.07);
+            countdownOverlay.textContent = String(s); playBeep(740, 0.06, 0.07);
             await new Promise(r => setTimeout(r, 950));
           }
           countdownOverlay.classList.remove('show'); state.countingDown = false;
         }
+
+        shutterOuter.classList.add('busy');
         const useScreen = state.screenFlash && (state.facingMode === 'user' || !state.hwTorchSupported);
-        if (useScreen) { flashOverlay.classList.add('show'); await new Promise(r => setTimeout(r, 340)); }
+        if (useScreen) { flashOverlay.classList.add('show'); await new Promise(r => setTimeout(r, 320)); }
 
         let chosenCanvas = null;
+        const useMulti = state.multiFrame && ['auto','sharp','night'].includes(state.mode) && state.burstCount === 1;
+
         if (state.burstCount > 1 && state.mode !== 'idcard') {
-          showToast(`Best Take: ${state.burstCount} फोटो खींची जा रही हैं...`, 'info', 2200);
           let bestIdx = 0, bestVar = -1;
           for (let i = 0; i < state.burstCount; i++) {
             const f = grabVideoFrameCanvas();
@@ -1711,28 +1787,37 @@
               const q = computeQualityScore(f);
               if (q.lapVar > bestVar) { bestVar = q.lapVar; chosenCanvas = f; bestIdx = i + 1; }
             }
-            if (i < state.burstCount - 1) await new Promise(r => setTimeout(r, 150));
+            if (i < state.burstCount - 1) await new Promise(r => setTimeout(r, 140));
           }
           playShutterSound();
-          if (chosenCanvas) showToast(`Best Take: फोटो #${bestIdx} सबसे साफ़ चुनी गई`, 'ok', 2200);
+          if (chosenCanvas) showToast(`Best Take: #${bestIdx} सबसे साफ़ चुनी गई`, 'ok', 2000);
+        } else if (useMulti) {
+          const frames = [];
+          for (let i = 0; i < 3; i++) {
+            const f = grabVideoFrameCanvas();
+            if (f) frames.push(f);
+            if (i < 2) await new Promise(r => setTimeout(r, 65));
+          }
+          playShutterSound();
+          if (frames.length) chosenCanvas = stackMultiFrames(frames);
         } else {
           chosenCanvas = grabVideoFrameCanvas();
           playShutterSound();
         }
-        if (useScreen) setTimeout(() => flashOverlay.classList.remove('show'), 130); else flashEffect(120);
+
+        shutterOuter.classList.remove('busy');
+        if (useScreen) setTimeout(() => flashOverlay.classList.remove('show'), 120); else flashEffect(115);
         if (!chosenCanvas) return;
 
-        // Dual-Side ID Card Workflow (#38)
         if (state.mode === 'idcard') {
           if (!state.idFrontCanvas) {
             state.idFrontCanvas = chosenCanvas;
             updateIdGuide();
-            showToast('आगे (Front) सेव हुआ — अब पीछे (Back) वाला हिस्सा खींचें', 'info', 3000);
+            showToast('आगे (Front) सेव हुआ — अब पीछे (Back) खींचें', 'info', 2800);
             return;
           } else {
             const stitched = stitchIDCard(state.idFrontCanvas, chosenCanvas);
-            state.idFrontCanvas = null;
-            updateIdGuide();
+            state.idFrontCanvas = null; updateIdGuide();
             loadCanvasIntoEditor(stitched, state.autoSave);
             return;
           }
@@ -1741,24 +1826,18 @@
       }
 
       function stitchIDCard(front, back) {
-        const pageW = 1400, pad = 64, gap = 54;
-        const maxCardW = pageW - pad * 2;
-        const fit = (c) => {
-          const r = maxCardW / c.width;
-          return { w: maxCardW, h: Math.round(c.height * r) };
-        };
+        const pageW = 1400, pad = 64, gap = 54, maxCardW = pageW - pad * 2;
+        const fit = (c) => ({ w: maxCardW, h: Math.round(c.height * (maxCardW / c.width)) });
         const f = fit(front), b = fit(back);
         const pageH = pad * 2 + f.h + gap + b.h + 90;
         const out = document.createElement('canvas'); out.width = pageW; out.height = pageH;
         const ox = out.getContext('2d');
         ox.fillStyle = '#ffffff'; ox.fillRect(0, 0, pageW, pageH);
         ox.fillStyle = '#475569'; ox.font = 'bold 28px system-ui, sans-serif';
-        ox.fillText('FRONT', pad, pad - 16);
-        ox.drawImage(front, pad, pad, f.w, f.h);
+        ox.fillText('FRONT', pad, pad - 16); ox.drawImage(front, pad, pad, f.w, f.h);
         ox.strokeStyle = '#cbd5e1'; ox.lineWidth = 4; ox.strokeRect(pad, pad, f.w, f.h);
         const y2 = pad + f.h + gap + 36;
-        ox.fillText('BACK', pad, y2 - 16);
-        ox.drawImage(back, pad, y2, b.w, b.h);
+        ox.fillText('BACK', pad, y2 - 16); ox.drawImage(back, pad, y2, b.w, b.h);
         ox.strokeRect(pad, y2, b.w, b.h);
         return out;
       }
@@ -1788,14 +1867,9 @@
         showToast('फोटो खुल रही है...', 'info', 2000);
         try {
           const c = await decodeFileToCanvas(file, 2560);
-          if (forceMode && MODE_PRESETS[forceMode]) {
-            state.mode = forceMode;
-            document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === forceMode));
-          }
+          if (forceMode && MODE_PRESETS[forceMode]) selectMode(forceMode, false);
           loadCanvasIntoEditor(c, allowAutoSave);
-        } catch (_) {
-          showToast('फोटो लोड नहीं हो सकी', 'error');
-        }
+        } catch (_) { showToast('फोटो लोड नहीं हो सकी', 'error'); }
       }
 
       function cloneCanvas(c) {
@@ -1811,8 +1885,11 @@
       function loadCanvasIntoEditor(canvasSrc, allowAutoSave) {
         sourceCanvas = canvasSrc;
         undoStack = [];
+        const now = new Date();
+        state.wmTimestamp = now.toLocaleDateString('hi-IN') + ' ' + now.toLocaleTimeString('hi-IN', { hour:'2-digit', minute:'2-digit' });
         state.rotation = 0; state.flipH = false; state.cropMode = 'orig';
-        state.splitPos = 0.5; state.compareOn = true; state.holdingOriginal = false; state.zoomInspect = false;
+        state.splitPos = 0.5; state.compareOn = true; state.holdingOriginal = false;
+        state.zoomInspect = false; state.panX = 0; state.panY = 0;
         previewCanvas.style.transform = '';
         $('zoomInspectBtn').classList.remove('active');
         setActiveTool('none');
@@ -1826,7 +1903,7 @@
         scoreBadge.textContent = `स्कोर ${q.score}/100 • ${q.label}`;
         scoreBadge.className = `score-badge show ${q.cls}`;
         if (allowAutoSave) {
-          setTimeout(() => exportAndSave(true, true), 60);
+          setTimeout(() => exportAndSave(true, true), 380);
         }
       }
 
@@ -1845,9 +1922,7 @@
         if (state.stream) {
           viewFrame.classList.remove('hidden'); zoomWrap.classList.remove('hidden'); liveFloatTop.classList.remove('hidden');
           applyViewFrameAspect(); updateIdGuide();
-        } else {
-          fallbackMsg.classList.add('show');
-        }
+        } else { fallbackMsg.classList.add('show'); }
       }
 
       function bakeTransformsToSource() {
@@ -1894,13 +1969,12 @@
 
       function schedulePreviewRender() {
         clearTimeout(renderTimer);
-        renderTimer = setTimeout(() => { if (state.isPreview && previewSrcImgData) renderPreviewClean(); }, 30);
+        renderTimer = setTimeout(() => { if (state.isPreview && previewSrcImgData) renderPreviewClean(); }, 28);
       }
       function renderPreviewClean() {
         if (!previewSrcImgData) return;
-        const cleaned = runCleanAlgorithm(previewSrcImgData, state.mode, state.adj, state.docBW);
-        const ax = afterCanvas.getContext('2d');
-        ax.putImageData(cleaned, 0, 0);
+        const cleaned = runCleanAlgorithm(previewSrcImgData, state.mode, state.adj, state.docBW, state.sceneBoost);
+        afterCanvas.getContext('2d').putImageData(cleaned, 0, 0);
         if (state.wmOn) drawWatermark(afterCanvas);
         compositeSplitPreview();
       }
@@ -1914,7 +1988,7 @@
           labelBefore.style.display = state.holdingOriginal ? 'block' : 'none'; labelAfter.style.display = 'none';
           return;
         }
-        if (state.compareOn && state.activeTool === 'none') {
+        if (state.compareOn && state.activeTool === 'none' && !state.zoomInspect) {
           const xCut = Math.round(w * state.splitPos);
           pCtx.save(); pCtx.beginPath(); pCtx.rect(0, 0, xCut, h); pCtx.clip(); pCtx.drawImage(beforeCanvas, 0, 0); pCtx.restore();
           const pct = (state.splitPos * 100).toFixed(2) + '%';
@@ -1929,12 +2003,11 @@
       }
 
       function drawWatermark(canvas) {
-        const txt = (state.wmText || 'CleanCam Pro').trim();
-        const now = new Date();
-        const dt = now.toLocaleDateString('hi-IN') + ' ' + now.toLocaleTimeString('hi-IN', { hour:'2-digit', minute:'2-digit' });
+        const txt = (state.wmText || 'CleanCam Ultra').trim();
+        const dt = state.wmTimestamp || new Date().toLocaleDateString('hi-IN');
         const full = `${txt}  •  ${dt}`;
         const ctx = canvas.getContext('2d');
-        const fs = Math.max(12, Math.round(Math.min(canvas.width, canvas.height) * 0.028));
+        const fs = Math.max(12, Math.round(Math.min(canvas.width, canvas.height) * 0.027));
         ctx.save();
         ctx.font = `700 ${fs}px system-ui, sans-serif`;
         const pad = Math.round(fs * 0.8);
@@ -1949,7 +2022,7 @@
         ctx.restore();
       }
 
-      // ---------- Interactive Preview Tools (Split, Quad Crop, Blur Brush, Red-Eye, Color Pop) ----------
+      // ---------- Interactive Preview Tools & Zoom Pan ----------
       function setActiveTool(tool) {
         state.activeTool = tool;
         quadOverlay.classList.toggle('show', tool === 'quad');
@@ -1991,9 +2064,7 @@
       let dragQuadIdx = -1;
       [0,1,2,3].forEach(idx => {
         const el = $('qh' + idx);
-        el.addEventListener('pointerdown', (e) => {
-          e.stopPropagation(); dragQuadIdx = idx; el.setPointerCapture(e.pointerId);
-        });
+        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); dragQuadIdx = idx; el.setPointerCapture(e.pointerId); });
         el.addEventListener('pointermove', (e) => {
           if (dragQuadIdx !== idx) return;
           const r = quadOverlay.getBoundingClientRect();
@@ -2004,11 +2075,8 @@
         el.addEventListener('pointerup', () => { dragQuadIdx = -1; });
       });
 
-      // Exact 3x3 Homography Solver for Perspective Warp (#18)
       function solveHomography(srcPts, dstPts) {
-        // Maps dst (u,v) -> src (x,y)
-        const A = [];
-        const b = [];
+        const A = [], b = [];
         for (let i = 0; i < 4; i++) {
           const u = dstPts[i].x, v = dstPts[i].y, x = srcPts[i].x, y = srcPts[i].y;
           A.push([u, v, 1, 0, 0, 0, -u*x, -v*x]); b.push(x);
@@ -2040,9 +2108,8 @@
         const sw = sourceCanvas.width, sh = sourceCanvas.height;
         const srcPts = state.corners.map(c => ({ x: c.x * sw, y: c.y * sh }));
         const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-        let outW = Math.round(Math.max(dist(srcPts[0], srcPts[1]), dist(srcPts[3], srcPts[2])));
-        let outH = Math.round(Math.max(dist(srcPts[0], srcPts[3]), dist(srcPts[1], srcPts[2])));
-        outW = Math.max(120, outW); outH = Math.max(120, outH);
+        let outW = Math.max(120, Math.round(Math.max(dist(srcPts[0], srcPts[1]), dist(srcPts[3], srcPts[2]))));
+        let outH = Math.max(120, Math.round(Math.max(dist(srcPts[0], srcPts[3]), dist(srcPts[1], srcPts[2]))));
         const MAX_DIM = 2200;
         if (outW > MAX_DIM || outH > MAX_DIM) { const k = MAX_DIM / Math.max(outW, outH); outW = Math.round(outW*k); outH = Math.round(outH*k); }
         const dstPts = [{x:0,y:0},{x:outW-1,y:0},{x:outW-1,y:outH-1},{x:0,y:outH-1}];
@@ -2065,14 +2132,10 @@
               const fx = sx - ix, fy = sy - iy;
               const i00 = (iy*sw + ix)*4, i10 = i00 + 4, i01 = i00 + sw*4, i11 = i01 + 4;
               for (let c = 0; c < 3; c++) {
-                const top = srcData[i00+c]*(1-fx) + srcData[i10+c]*fx;
-                const bot = srcData[i01+c]*(1-fx) + srcData[i11+c]*fx;
-                dst[oi+c] = top*(1-fy) + bot*fy;
+                dst[oi+c] = (srcData[i00+c]*(1-fx) + srcData[i10+c]*fx)*(1-fy) + (srcData[i01+c]*(1-fx) + srcData[i11+c]*fx)*fy;
               }
               dst[oi+3] = 255;
-            } else {
-              dst[oi]=255; dst[oi+1]=255; dst[oi+2]=255; dst[oi+3]=255;
-            }
+            } else { dst[oi]=dst[oi+1]=dst[oi+2]=dst[oi+3]=255; }
           }
         }
         oCtx.putImageData(outImg, 0, 0);
@@ -2081,8 +2144,7 @@
         showToast('कागज़ सीधा कर दिया गया');
       }
 
-      // Pointer handling on preview canvas (Split Slider / Blur Brush / Red-Eye / Color Pop)
-      let draggingSplit = false, paintingBlur = false;
+      let draggingSplit = false, paintingBlur = false, panningZoom = false, panStartX = 0, panStartY = 0;
       function getCanvasPoint(clientX, clientY) {
         const r = previewCanvas.getBoundingClientRect();
         return {
@@ -2100,31 +2162,24 @@
         const w = Math.min(sw, cx + rad) - x0, h = Math.min(sh, cy + rad) - y0;
         if (w <= 2 || h <= 2) return;
         const img = ctx.getImageData(x0, y0, w, h);
-        const d = img.data;
-        const cell = Math.max(8, Math.round(rad * 0.4));
+        const d = img.data, cell = Math.max(8, Math.round(rad * 0.4));
         for (let by = 0; by < h; by += cell) {
           for (let bx = 0; bx < w; bx += cell) {
             const dx = (x0 + bx + cell/2) - cx, dy = (y0 + by + cell/2) - cy;
             if (dx*dx + dy*dy > rad*rad) continue;
             let sr=0, sg=0, sb=0, cnt=0;
-            for (let y = by; y < Math.min(h, by+cell); y++) {
-              for (let x = bx; x < Math.min(w, bx+cell); x++) {
-                const i = (y*w + x)*4; sr+=d[i]; sg+=d[i+1]; sb+=d[i+2]; cnt++;
-              }
+            for (let y = by; y < Math.min(h, by+cell); y++) for (let x = bx; x < Math.min(w, bx+cell); x++) {
+              const i = (y*w + x)*4; sr+=d[i]; sg+=d[i+1]; sb+=d[i+2]; cnt++;
             }
             if (!cnt) continue;
             sr/=cnt; sg/=cnt; sb/=cnt;
-            for (let y = by; y < Math.min(h, by+cell); y++) {
-              for (let x = bx; x < Math.min(w, bx+cell); x++) {
-                const i = (y*w + x)*4; d[i]=sr; d[i+1]=sg; d[i+2]=sb;
-              }
+            for (let y = by; y < Math.min(h, by+cell); y++) for (let x = bx; x < Math.min(w, bx+cell); x++) {
+              const i = (y*w + x)*4; d[i]=sr; d[i+1]=sg; d[i+2]=sb;
             }
           }
         }
         ctx.putImageData(img, x0, y0);
-        // Fast live feedback directly on previewSrcCanvas & afterCanvas
-        markEdited();
-        rebuildWorkingCanvases();
+        markEdited(); rebuildWorkingCanvases();
       }
       function applyRedEyeAt(nx, ny) {
         if (!sourceCanvas) return;
@@ -2137,33 +2192,25 @@
         const w = Math.min(sw, cx + rad) - x0, h = Math.min(sh, cy + rad) - y0;
         if (w <= 1 || h <= 1) return;
         const img = ctx.getImageData(x0, y0, w, h);
-        const d = img.data;
-        let fixed = 0;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const dx = (x0+x)-cx, dy = (y0+y)-cy;
-            if (dx*dx + dy*dy > rad*rad) continue;
-            const i = (y*w + x)*4;
-            const r = d[i], g = d[i+1], b = d[i+2];
-            const redIntensity = r / Math.max(1, (g + b) * 0.5);
-            if (r > 70 && redIntensity > 1.38) {
-              const target = Math.min(r, (g + b) * 0.52);
-              d[i] = target; d[i+1] = g * 0.92; d[i+2] = b * 0.92;
-              fixed++;
-            }
+        const d = img.data; let fixed = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const dx = (x0+x)-cx, dy = (y0+y)-cy;
+          if (dx*dx + dy*dy > rad*rad) continue;
+          const i = (y*w + x)*4, r = d[i], g = d[i+1], b = d[i+2];
+          if (r > 70 && (r / Math.max(1, (g + b) * 0.5)) > 1.38) {
+            d[i] = Math.min(r, (g + b) * 0.52); d[i+1] = g * 0.92; d[i+2] = b * 0.92; fixed++;
           }
         }
         ctx.putImageData(img, x0, y0);
         markEdited(); rebuildWorkingCanvases();
-        showToast(fixed > 0 ? 'रेड-आई हल्का ठीक हुआ' : 'इस हिस्से में लाल आंख नहीं मिली', fixed > 0 ? 'ok' : 'info', 1500);
+        showToast(fixed > 0 ? 'रेड-आई ठीक हुआ' : 'यहां लाल आंख नहीं मिली', fixed > 0 ? 'ok' : 'info', 1400);
       }
       function pickColorPopAt(nx, ny) {
         if (!previewSrcImgData) return;
         const x = Math.min(previewSrcImgData.width - 1, Math.round(nx * previewSrcImgData.width));
         const y = Math.min(previewSrcImgData.height - 1, Math.round(ny * previewSrcImgData.height));
         const i = (y * previewSrcImgData.width + x) * 4;
-        const hsv = rgbToHsv(previewSrcImgData.data[i], previewSrcImgData.data[i+1], previewSrcImgData.data[i+2]);
-        state.popHue = hsv.h;
+        state.popHue = rgbToHsv(previewSrcImgData.data[i], previewSrcImgData.data[i+1], previewSrcImgData.data[i+2]).h;
         markEdited(); renderPreviewClean();
         showToast('रंग चुन लिया गया', 'ok', 1200);
       }
@@ -2178,6 +2225,9 @@
           applyRedEyeAt(pt.nx, pt.ny);
         } else if (state.activeTool === 'pop') {
           pickColorPopAt(pt.nx, pt.ny);
+        } else if (state.zoomInspect) {
+          panningZoom = true; panStartX = e.clientX - state.panX; panStartY = e.clientY - state.panY;
+          canvasWrap.setPointerCapture(e.pointerId);
         } else if (state.compareOn) {
           draggingSplit = true; canvasWrap.setPointerCapture(e.pointerId);
           state.splitPos = Math.max(0.03, Math.min(0.97, pt.nx)); compositeSplitPreview();
@@ -2187,13 +2237,26 @@
         if (!state.isPreview) return;
         const pt = getCanvasPoint(e.clientX, e.clientY);
         if (paintingBlur) applyPrivacyMosaicAt(pt.nx, pt.ny);
-        else if (draggingSplit) { state.splitPos = Math.max(0.03, Math.min(0.97, pt.nx)); compositeSplitPreview(); }
+        else if (panningZoom) {
+          const maxPan = 140;
+          state.panX = Math.max(-maxPan, Math.min(maxPan, e.clientX - panStartX));
+          state.panY = Math.max(-maxPan, Math.min(maxPan, e.clientY - panStartY));
+          previewCanvas.style.transform = `scale(2) translate(${(state.panX/2).toFixed(1)}px, ${(state.panY/2).toFixed(1)}px)`;
+        } else if (draggingSplit) {
+          state.splitPos = Math.max(0.03, Math.min(0.97, pt.nx)); compositeSplitPreview();
+        }
       });
-      canvasWrap.addEventListener('pointerup', () => { draggingSplit = false; paintingBlur = false; });
-      canvasWrap.addEventListener('pointercancel', () => { draggingSplit = false; paintingBlur = false; });
+      canvasWrap.addEventListener('pointerup', () => { draggingSplit = false; paintingBlur = false; panningZoom = false; });
+      canvasWrap.addEventListener('pointercancel', () => { draggingSplit = false; paintingBlur = false; panningZoom = false; });
 
       // ============================================================
-      // Image Processing Engine (v3 — 100% On-Device)
+      // ProVisual-Style Image Cleaning Engine (v4)
+      // 1) YCbCr Luma + Stronger Chroma Denoise (removes color speckles!)
+      // 2) Document Illumination Flattening
+      // 3) Midtone Auto White Balance + Soft Auto-Levels + Dehaze
+      // 4) Highlight Roll-off + Natural Shadow Lift
+      // 5) Multi-Scale Local Clarity (Micro-Contrast) + Smart Vibrance
+      // 6) Thresholded (Coring) Unsharp Sharpening
       // ============================================================
       const clamp255 = (v) => v < 0 ? 0 : (v > 255 ? 255 : v);
       function rgbToHsv(r, g, b) {
@@ -2209,37 +2272,115 @@
         return { h, s: max === 0 ? 0 : d / max, v: max };
       }
 
-      function edgePreservingDenoise(src, w, h, strength) {
-        const thr = 12 + strength * 0.56;
-        const passes = strength >= 56 ? 2 : 1;
-        let cur = new Uint8ClampedArray(src);
-        let out = new Uint8ClampedArray(src.length);
-        for (let pass = 0; pass < passes; pass++) {
-          const step = pass === 1 ? 2 : 1;
-          for (let y = 0; y < h; y++) {
-            const yu = Math.max(0, y - step), yd = Math.min(h - 1, y + step);
-            for (let x = 0; x < w; x++) {
-              const i = (y * w + x) * 4;
-              const cr = cur[i], cg = cur[i+1], cb = cur[i+2];
-              const cl = 0.299*cr + 0.587*cg + 0.114*cb;
-              let sr = cr * 2, sg = cg * 2, sb = cb * 2, ws = 2;
-              const xl = Math.max(0, x - step), xr = Math.min(w - 1, x + step);
-              const nbs = [(yu*w+x)*4, (yd*w+x)*4, (y*w+xl)*4, (y*w+xr)*4];
+      // Separates Luma (Y) & Chroma (Cb, Cr) so color noise in dark rooms vanishes without blurring edges!
+      function lumaChromaDenoise(src, w, h, lumaStr, chromaStr) {
+        const len = src.length;
+        const Y = new Float32Array(w * h);
+        const Cb = new Float32Array(w * h);
+        const Cr = new Float32Array(w * h);
+        for (let i = 0, p = 0; i < len; i += 4, p++) {
+          const r = src[i], g = src[i+1], b = src[i+2];
+          Y[p] = 0.299 * r + 0.587 * g + 0.114 * b;
+          Cb[p] = -0.168736 * r - 0.331264 * g + 0.5 * b;
+          Cr[p] = 0.5 * r - 0.418688 * g - 0.081312 * b;
+        }
+
+        const thrY = 10 + lumaStr * 0.48;
+        const thrC = 14 + chromaStr * 0.65;
+        const out = new Uint8ClampedArray(len);
+
+        for (let y = 0; y < h; y++) {
+          const yu = Math.max(0, y - 1), yd = Math.min(h - 1, y + 1);
+          const yu2 = Math.max(0, y - 2), yd2 = Math.min(h - 1, y + 2);
+          for (let x = 0; x < w; x++) {
+            const p = y * w + x;
+            const cy = Y[p], ccb = Cb[p], ccr = Cr[p];
+            let sY = cy * 2.2, wY = 2.2;
+            let sCb = ccb * 1.6, sCr = ccr * 1.6, wC = 1.6;
+
+            const xl = Math.max(0, x - 1), xr = Math.min(w - 1, x + 1);
+            const xl2 = Math.max(0, x - 2), xr2 = Math.min(w - 1, x + 2);
+            const nbs1 = [yu*w+x, yd*w+x, y*w+xl, y*w+xr];
+            for (let k = 0; k < 4; k++) {
+              const np = nbs1[k];
+              const diffY = Math.abs(Y[np] - cy);
+              if (diffY < thrY) {
+                const wt = 1 - diffY / thrY;
+                sY += Y[np] * wt; wY += wt;
+              }
+              if (diffY < thrC) {
+                const wc = 1 - diffY / thrC;
+                sCb += Cb[np] * wc; sCr += Cr[np] * wc; wC += wc;
+              }
+            }
+            if (chromaStr >= 35) {
+              const nbs2 = [yu2*w+x, yd2*w+x, y*w+xl2, y*w+xr2];
               for (let k = 0; k < 4; k++) {
-                const ni = nbs[k];
-                const nl = 0.299*cur[ni] + 0.587*cur[ni+1] + 0.114*cur[ni+2];
-                const diff = Math.abs(nl - cl);
-                if (diff < thr) {
-                  const wt = 1 - diff / thr;
-                  sr += cur[ni]*wt; sg += cur[ni+1]*wt; sb += cur[ni+2]*wt; ws += wt;
+                const np = nbs2[k];
+                const diffY = Math.abs(Y[np] - cy);
+                if (diffY < thrC * 0.85) {
+                  const wc = (1 - diffY / (thrC * 0.85)) * 0.8;
+                  sCb += Cb[np] * wc; sCr += Cr[np] * wc; wC += wc;
                 }
               }
-              out[i]=sr/ws; out[i+1]=sg/ws; out[i+2]=sb/ws; out[i+3]=255;
             }
+
+            const fy = sY / wY, fcb = sCb / wC, fcr = sCr / wC;
+            const i = p * 4;
+            out[i]   = clamp255(fy + 1.402 * fcr);
+            out[i+1] = clamp255(fy - 0.344136 * fcb - 0.714136 * fcr);
+            out[i+2] = clamp255(fy + 1.772 * fcb);
+            out[i+3] = 255;
           }
-          if (pass === 0 && passes === 2) cur.set(out);
         }
         return out;
+      }
+
+      // Fast Box Blur for Multi-Scale Local Clarity (Micro-Contrast)
+      function applyLocalClarity(rgb, w, h, clarityAmt) {
+        if (Math.abs(clarityAmt) < 2) return rgb;
+        const rad = Math.max(4, Math.min(18, Math.round(Math.min(w, h) * 0.018)));
+        const lum = new Float32Array(w * h);
+        for (let i = 0, p = 0; i < rgb.length; i += 4, p++) {
+          lum[p] = 0.299 * rgb[i] + 0.587 * rgb[i+1] + 0.114 * rgb[i+2];
+        }
+        const tmp = new Float32Array(w * h);
+        const blur = new Float32Array(w * h);
+        const win = rad * 2 + 1;
+
+        for (let y = 0; y < h; y++) {
+          let sum = 0;
+          const row = y * w;
+          for (let k = -rad; k <= rad; k++) sum += lum[row + Math.max(0, Math.min(w - 1, k))];
+          for (let x = 0; x < w; x++) {
+            tmp[row + x] = sum / win;
+            const addX = Math.min(w - 1, x + rad + 1);
+            const subX = Math.max(0, x - rad);
+            sum += lum[row + addX] - lum[row + subX];
+          }
+        }
+        for (let x = 0; x < w; x++) {
+          let sum = 0;
+          for (let k = -rad; k <= rad; k++) sum += tmp[Math.max(0, Math.min(h - 1, k)) * w + x];
+          for (let y = 0; y < h; y++) {
+            blur[y * w + x] = sum / win;
+            const addY = Math.min(h - 1, y + rad + 1);
+            const subY = Math.max(0, y - rad);
+            sum += tmp[addY * w + x] - tmp[subY * w + x];
+          }
+        }
+
+        const strength = (clarityAmt / 100) * 0.85;
+        for (let i = 0, p = 0; i < rgb.length; i += 4, p++) {
+          const L = lum[p];
+          // Protect deep shadows and bright highlights from haloing
+          const mask = Math.sin(Math.max(0, Math.min(1, L / 255)) * Math.PI);
+          const boost = (L - blur[p]) * strength * mask;
+          rgb[i]   = clamp255(rgb[i] + boost);
+          rgb[i+1] = clamp255(rgb[i+1] + boost);
+          rgb[i+2] = clamp255(rgb[i+2] + boost);
+        }
+        return rgb;
       }
 
       function buildDocGrid(data, w, h) {
@@ -2285,73 +2426,70 @@
         const g = new Float32Array(w*h);
         for (let i=0, p=0; i<src.length; i+=4, p++) g[p] = 0.299*src[i] + 0.587*src[i+1] + 0.114*src[i+2];
         const out = new Uint8ClampedArray(src.length);
-        for (let y=1; y<h-1; y++) {
-          for (let x=1; x<w-1; x++) {
-            const p = y*w+x;
-            const gx = -g[p-w-1] + g[p-w+1] - 2*g[p-1] + 2*g[p+1] - g[p+w-1] + g[p+w+1];
-            const gy = -g[p-w-1] - 2*g[p-w] - g[p-w+1] + g[p+w-1] + 2*g[p+w] + g[p+w+1];
-            const mag = Math.min(255, Math.hypot(gx, gy) * 1.15);
-            const v = clamp255(255 - mag * 1.1);
-            const idx = p * 4;
-            out[idx]=out[idx+1]=out[idx+2]=v; out[idx+3]=255;
-          }
+        for (let y=1; y<h-1; y++) for (let x=1; x<w-1; x++) {
+          const p = y*w+x;
+          const gx = -g[p-w-1] + g[p-w+1] - 2*g[p-1] + 2*g[p+1] - g[p+w-1] + g[p+w+1];
+          const gy = -g[p-w-1] - 2*g[p-w] - g[p-w+1] + g[p+w-1] + 2*g[p+w] + g[p+w+1];
+          const v = clamp255(255 - Math.min(255, Math.hypot(gx, gy) * 1.15) * 1.1);
+          const idx = p * 4; out[idx]=out[idx+1]=out[idx+2]=v; out[idx+3]=255;
         }
         return new ImageData(out, w, h);
       }
 
       function applyCartoonEffect(src, w, h) {
-        const sm = edgePreservingDenoise(src, w, h, 72);
+        const sm = lumaChromaDenoise(src, w, h, 70, 80);
         const out = new Uint8ClampedArray(sm.length);
         const levels = 7;
-        for (let y=0; y<h; y++) {
-          for (let x=0; x<w; x++) {
-            const p = y*w+x, i = p*4;
-            const r = Math.round((sm[i]/255)*(levels-1))/(levels-1)*255;
-            const g = Math.round((sm[i+1]/255)*(levels-1))/(levels-1)*255;
-            const b = Math.round((sm[i+2]/255)*(levels-1))/(levels-1)*255;
-            let edge = 0;
-            if (x>0 && y>0 && x<w-1 && y<h-1) {
-              const l0 = 0.299*sm[i]+0.587*sm[i+1]+0.114*sm[i+2];
-              const lx = 0.299*sm[i+4]+0.587*sm[i+5]+0.114*sm[i+6];
-              const ly = 0.299*sm[i+w*4]+0.587*sm[i+w*4+1]+0.114*sm[i+w*4+2];
-              edge = (Math.abs(l0-lx) + Math.abs(l0-ly)) > 24 ? 1 : 0;
-            }
-            if (edge) { out[i]=18; out[i+1]=18; out[i+2]=22; }
-            else { out[i]=clamp255(r*1.05); out[i+1]=clamp255(g*1.05); out[i+2]=clamp255(b*1.05); }
-            out[i+3]=255;
+        for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
+          const p = y*w+x, i = p*4;
+          const r = Math.round((sm[i]/255)*(levels-1))/(levels-1)*255;
+          const g = Math.round((sm[i+1]/255)*(levels-1))/(levels-1)*255;
+          const b = Math.round((sm[i+2]/255)*(levels-1))/(levels-1)*255;
+          let edge = 0;
+          if (x>0 && y>0 && x<w-1 && y<h-1) {
+            const l0 = 0.299*sm[i]+0.587*sm[i+1]+0.114*sm[i+2];
+            const lx = 0.299*sm[i+4]+0.587*sm[i+5]+0.114*sm[i+6];
+            const ly = 0.299*sm[i+w*4]+0.587*sm[i+w*4+1]+0.114*sm[i+w*4+2];
+            edge = (Math.abs(l0-lx) + Math.abs(l0-ly)) > 24 ? 1 : 0;
           }
+          if (edge) { out[i]=18; out[i+1]=18; out[i+2]=22; }
+          else { out[i]=clamp255(r*1.05); out[i+1]=clamp255(g*1.05); out[i+2]=clamp255(b*1.05); }
+          out[i+3]=255;
         }
         return new ImageData(out, w, h);
       }
 
-      function runCleanAlgorithm(imgData, modeName, adj, docBW) {
+      function runCleanAlgorithm(imgData, modeName, adj, docBW, sceneBoost) {
         const preset = MODE_PRESETS[modeName] || MODE_PRESETS.auto;
         const w = imgData.width, h = imgData.height, len = imgData.data.length;
+        const sb = (modeName === 'auto' && sceneBoost) ? sceneBoost : { shadows:0, highlights:0, denoise:0, clarity:0 };
 
         const hasAdj = Object.values(adj).some(v => v !== 0);
-        if (preset.pass && !hasAdj) {
-          return new ImageData(new Uint8ClampedArray(imgData.data), w, h);
-        }
+        if (preset.pass && !hasAdj) return new ImageData(new Uint8ClampedArray(imgData.data), w, h);
         if (preset.sketch) return applySketchEffect(imgData.data, w, h);
         if (preset.cartoon) return applyCartoonEffect(imgData.data, w, h);
 
-        const baseDen = preset.pass ? 0 : preset.denoise;
+        const baseDen = preset.pass ? 0 : (preset.denoise + sb.denoise);
+        const baseChr = preset.pass ? 0 : ((preset.chromaDenoise || preset.denoise) + sb.denoise);
         const baseShp = preset.pass ? 0 : preset.sharpness;
-        const denoiseAmt = Math.max(0, Math.min(100, baseDen + adj.denoise * 1.1 + (preset.smooth || 0) * 0.7 + adj.smooth * 1.1));
+        const lumaDen = Math.max(0, Math.min(100, baseDen + adj.denoise * 1.1 + (preset.smooth || 0) * 0.7 + adj.smooth * 1.1));
+        const chromaDen = Math.max(0, Math.min(100, baseChr + adj.denoise * 1.2 + adj.smooth * 1.1));
         const sharpAmt = Math.max(0, Math.min(100, baseShp + adj.sharpness * 1.1 - adj.smooth * 0.25));
+        const clarityAmt = Math.max(-30, Math.min(70, (preset.pass ? 0 : (preset.clarity || 0) + sb.clarity) + adj.clarity));
         const brightShift = ((preset.brightness || 0) + adj.brightness) * 1.45;
         const contrastAmt = Math.max(-40, Math.min(60, (preset.contrast || 0) + adj.contrast + (preset.dehaze || 0)*0.4 + adj.dehaze*0.6));
-        const shadowAmt = Math.max(-0.4, Math.min(0.85, ((preset.shadows || 0) + adj.shadows) / 65));
-        const highAmt = Math.max(-0.4, Math.min(0.85, ((preset.highlights || 0) + adj.highlights) / 65));
+        const shadowAmt = Math.max(-0.4, Math.min(0.85, ((preset.shadows || 0) + sb.shadows + adj.shadows) / 65));
+        const highAmt = Math.max(-0.4, Math.min(0.85, ((preset.highlights || 0) + sb.highlights + adj.highlights) / 65));
         const vibAmt = Math.max(-1.0, Math.min(0.95, ((preset.vibrance || 0) + adj.vibrance) / 65));
         const warmShift = adj.warmth * 0.85;
         const tintShift = adj.tint * 0.65;
         const dehazeCut = ((preset.dehaze || 0) + adj.dehaze) * 0.55;
         const wbStrength = preset.pass ? 0 : (preset.wb || 0);
 
-        let work = denoiseAmt >= 6 ? edgePreservingDenoise(imgData.data, w, h, denoiseAmt) : new Uint8ClampedArray(imgData.data);
+        let work = (lumaDen >= 5 || chromaDen >= 8)
+          ? lumaChromaDenoise(imgData.data, w, h, lumaDen, chromaDen)
+          : new Uint8ClampedArray(imgData.data);
 
-        // Document / Whiteboard illumination flattening (#27/#39)
         if (preset.doc) {
           const { gR, gG, gB, gw, gh } = buildDocGrid(work, w, h);
           const dW = Math.max(1, w-1), dH = Math.max(1, h-1);
@@ -2436,7 +2574,6 @@
             const applyS = (x) => { const xc=Math.max(0,Math.min(1,x)); const s=xc*xc*(3-2*xc); return (xc*(1-cF)+s*cF)*255; };
             r=applyS(r/255); g=applyS(g/255); b=applyS(b/255);
           }
-          // Selective Color Pop (#43)
           if (preset.pop) {
             const hsv = rgbToHsv(clamp255(r), clamp255(g), clamp255(b));
             let dh = Math.abs(hsv.h - state.popHue);
@@ -2455,10 +2592,15 @@
           tonal[i]=clamp255(r); tonal[i+1]=clamp255(g); tonal[i+2]=clamp255(b); tonal[i+3]=255;
         }
 
+        // Local Clarity (ProVisual-style depth)
+        if (!preset.doc && Math.abs(clarityAmt) >= 2) {
+          applyLocalClarity(tonal, w, h, clarityAmt);
+        }
+
         if (sharpAmt < 3) return new ImageData(tonal, w, h);
         const out = new Uint8ClampedArray(tonal);
         const sGain = (sharpAmt/100)*1.15;
-        const cor = preset.coring || 4.8;
+        const cor = preset.coring || 4.5;
         for (let y=1; y<h-1; y++) {
           const row = y*w;
           for (let x=1; x<w-1; x++) {
@@ -2477,7 +2619,7 @@
         return new ImageData(out, w, h);
       }
 
-      // ---------- Export, Native APK Gallery Bridge & Batch ----------
+      // ---------- Save, Share & Batch ----------
       function buildExportBlob(srcCanvas, modeName, callback) {
         if (!srcCanvas) { callback(null); return; }
         let ew = srcCanvas.width, eh = srcCanvas.height;
@@ -2486,31 +2628,23 @@
         const out = document.createElement('canvas'); out.width = ew; out.height = eh;
         const ox = out.getContext('2d', { willReadFrequently: true });
         ox.drawImage(srcCanvas, 0, 0, ew, eh);
-        const cleaned = runCleanAlgorithm(ox.getImageData(0, 0, ew, eh), modeName, state.adj, state.docBW);
+        const cleaned = runCleanAlgorithm(ox.getImageData(0, 0, ew, eh), modeName, state.adj, state.docBW, state.sceneBoost);
         ox.putImageData(cleaned, 0, 0);
         if (state.wmOn) drawWatermark(out);
         out.toBlob((blob) => callback(blob, out), 'image/jpeg', state.jpegQ / 100);
       }
-
       function blobToDataUrl(blob) {
         return new Promise((res, rej) => {
-          const fr = new FileReader();
-          fr.onload = () => res(fr.result);
-          fr.onerror = rej;
-          fr.readAsDataURL(blob);
+          const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob);
         });
       }
-
       async function saveBlobToDevice(blob, fileName) {
         if (isNativeAPK()) {
           try {
             const dUrl = await blobToDataUrl(blob);
             const resp = window.AndroidGallery.saveImage(dUrl, fileName);
             if (typeof resp === 'string' && resp.startsWith('OK:')) return 'DCIM/CleanCam';
-            throw new Error(resp || 'failed');
-          } catch (e) {
-            return null;
-          }
+          } catch (_) {}
         }
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = fileName;
@@ -2518,33 +2652,27 @@
         setTimeout(() => URL.revokeObjectURL(url), 6000);
         return 'Downloads';
       }
-
       function makeAutoFileName(prefixOverride) {
         const preset = MODE_PRESETS[state.mode] || MODE_PRESETS.auto;
         const pre = prefixOverride || preset.prefix || 'Clean';
         const stamp = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
         return `${pre}_${stamp}.jpg`;
       }
-
       function exportAndSave(triggerSave, addToHist) {
         if (!rawCanvas) return;
-        showToast('फ़ुल-क्वालिटी तैयार हो रही है...', 'info', 2500);
-        setTimeout(() => {
-          buildExportBlob(rawCanvas, state.mode, async (blob, expCanvas) => {
-            if (!blob) { showToast('सेव में दिक्कत आई', 'error'); return; }
-            const fileName = makeAutoFileName();
-            state.lastBlob = blob; state.lastFileName = fileName;
-            state.dirtyExport = false; dirtyDot.classList.remove('show');
-            if (addToHist) await saveToHistoryDB(blob, fileName, expCanvas, MODE_PRESETS[state.mode].label, state.lastScore);
-            if (triggerSave) {
-              const dest = await saveBlobToDevice(blob, fileName);
-              if (dest) showToast(`सेव हो गई → ${dest} ✅`);
-              else showToast('सेव करने की परमिशन नहीं मिली', 'error');
-            }
-          });
-        }, 25);
+        buildExportBlob(rawCanvas, state.mode, async (blob, expCanvas) => {
+          if (!blob) { showToast('सेव में दिक्कत आई', 'error'); return; }
+          const fileName = makeAutoFileName();
+          state.lastBlob = blob; state.lastFileName = fileName;
+          state.dirtyExport = false; dirtyDot.classList.remove('show');
+          if (addToHist) await saveToHistoryDB(blob, fileName, expCanvas, MODE_PRESETS[state.mode].label);
+          if (triggerSave) {
+            const dest = await saveBlobToDevice(blob, fileName);
+            if (dest) showToast(`Ultra साफ़ सेव → ${dest} ✅`);
+            else showToast('सेव की परमिशन नहीं मिली', 'error');
+          }
+        });
       }
-
       async function shareCurrent() {
         if (!rawCanvas) return;
         const doShare = async (blob, fileName) => {
@@ -2556,13 +2684,12 @@
           }
           const file = new File([blob], fileName, { type: 'image/jpeg' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: 'CleanCam Pro' }); return; } catch (_) {}
+            try { await navigator.share({ files: [file], title: 'CleanCam Ultra' }); return; } catch (_) {}
           }
           const dest = await saveBlobToDevice(blob, fileName);
           showToast(dest ? `${dest} में सेव की गई — गैलरी से शेयर करें` : 'शेयर उपलब्ध नहीं', 'info', 2500);
         };
         if (!state.dirtyExport && state.lastBlob) { doShare(state.lastBlob, state.lastFileName); return; }
-        showToast('शेयर के लिए तैयार हो रही है...', 'info', 2000);
         buildExportBlob(rawCanvas, state.mode, (blob) => {
           if (!blob) return;
           const fn = makeAutoFileName();
@@ -2570,7 +2697,6 @@
           doShare(blob, fn);
         });
       }
-
       async function runBatchClean(files) {
         if (!files || !files.length) return;
         closeDrawers();
@@ -2589,25 +2715,54 @@
                   const fn = makeAutoFileName(`Batch_${i + 1}`);
                   const dest = await saveBlobToDevice(blob, fn);
                   if (dest) saved++;
-                  await saveToHistoryDB(blob, fn, expCanvas, 'Batch', null);
+                  await saveToHistoryDB(blob, fn, expCanvas, 'Batch');
                 }
                 resolve();
               });
             });
           } catch (_) {}
-          await new Promise(r => setTimeout(r, 120));
+          await new Promise(r => setTimeout(r, 110));
         }
         $('batchProgress').classList.remove('show');
         showToast(`${saved} / ${total} फोटो साफ़ होकर सेव हुईं ✅`, 'ok', 3000);
       }
+      function markEdited() { if (state.isPreview) { state.dirtyExport = true; dirtyDot.classList.add('show'); } }
 
-      function markEdited() {
-        if (!state.isPreview) return;
-        state.dirtyExport = true; dirtyDot.classList.add('show');
+      // ---------- Mode Selection + Center Splash ----------
+      function selectMode(modeKey, showSplashAnim = false) {
+        if (!MODE_PRESETS[modeKey]) return;
+        state.mode = modeKey;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === modeKey));
+        updateModeIndicator(true);
+        applyLiveVideoFilter();
+        if (state.mode !== 'idcard') state.idFrontCanvas = null;
+        persistSettings(); updateIdGuide();
+
+        if (showSplashAnim && !state.isPreview) {
+          modeSplash.textContent = MODE_PRESETS[modeKey].label;
+          modeSplash.classList.add('show');
+          clearTimeout(modeSplash._t);
+          modeSplash._t = setTimeout(() => modeSplash.classList.remove('show'), 750);
+          playBeep(960, 0.025, 0.04);
+        }
+        if (state.isPreview) {
+          if (state.mode === 'pop') setActiveTool('pop');
+          else if (state.activeTool === 'pop') setActiveTool('none');
+          markEdited(); renderPreviewClean();
+          showToast(`${MODE_PRESETS[state.mode].label} लागू हुआ`, 'info', 1200);
+        }
       }
 
-      // ---------- Events ----------
+      // ---------- Event Listeners ----------
       topFlashBtn.addEventListener('click', toggleFlash);
+      topMultiBtn.addEventListener('click', () => {
+        state.multiFrame = !state.multiFrame;
+        multiFrameToggle.checked = state.multiFrame;
+        topMultiBtn.classList.toggle('active', state.multiFrame);
+        topMultiBtn.textContent = state.multiFrame ? '✨ 3F' : '✨ 1F';
+        persistSettings();
+        showToast(state.multiFrame ? '3-Frame मल्टी-स्टैक सफ़ाई ऑन' : 'सिंगल-फ्रेम मोड', 'info', 1500);
+      });
       topGridBtn.addEventListener('click', () => {
         state.gridOn = !state.gridOn; gridOverlay.classList.toggle('show', state.gridOn);
         topGridBtn.classList.toggle('active', state.gridOn); persistSettings();
@@ -2615,7 +2770,6 @@
       topLevelBtn.addEventListener('click', () => {
         state.levelOn = !state.levelOn; levelBar.classList.toggle('show', state.levelOn);
         topLevelBtn.classList.toggle('active', state.levelOn); persistSettings();
-        if (state.levelOn) showToast('फोन के झुकाव से सीधी लाइन हरी होगी', 'info', 1600);
       });
       topTimerBtn.addEventListener('click', () => {
         state.timerSec = TIMER_OPTIONS[(TIMER_OPTIONS.indexOf(state.timerSec)+1)%TIMER_OPTIONS.length];
@@ -2628,7 +2782,7 @@
       });
       $('burstBtn').addEventListener('click', () => {
         state.burstCount = BURST_OPTIONS[(BURST_OPTIONS.indexOf(state.burstCount)+1)%BURST_OPTIONS.length];
-        $('burstBtn').textContent = `Burst: ${state.burstCount}`;
+        $('burstBtn').textContent = `Best Take: ${state.burstCount}`;
         $('burstBtn').classList.toggle('active', state.burstCount > 1);
       });
 
@@ -2658,26 +2812,11 @@
       $('pickBatchBtn').addEventListener('click', () => { closeDrawers(); batchInput.click(); });
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.mode = btn.dataset.mode;
-          document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
-          if (state.mode !== 'idcard') state.idFrontCanvas = null;
-          persistSettings(); updateIdGuide();
-          if (state.isPreview) {
-            if (state.mode === 'pop') setActiveTool('pop');
-            else if (state.activeTool === 'pop') setActiveTool('none');
-            markEdited(); renderPreviewClean();
-            showToast(`${MODE_PRESETS[state.mode].label} लागू हुआ`, 'info', 1200);
-          }
-        });
+        btn.addEventListener('click', () => selectMode(btn.dataset.mode, true));
       });
 
       document.querySelectorAll('.zoom-pill').forEach(p => p.addEventListener('click', () => setZoom(Number(p.dataset.z))));
       zoomSlider.addEventListener('input', () => setZoom(Number(zoomSlider.value)));
-      evSlider.addEventListener('input', async () => {
-        const v = Number(evSlider.value); evVal.textContent = (v > 0 ? '+' : '') + v.toFixed(1);
-        if (state.track) try { await state.track.applyConstraints({ advanced: [{ exposureCompensation: v }] }); } catch (_) {}
-      });
 
       $('captureBtn').addEventListener('click', runCaptureSequence);
       $('switchBtn').addEventListener('click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; state.zoom = 1; startCamera(); });
@@ -2688,7 +2827,6 @@
       galleryInput.addEventListener('change', (e) => { loadFileIntoEditor(e.target.files[0], false); galleryInput.value = ''; });
       batchInput.addEventListener('change', (e) => { runBatchClean(Array.from(e.target.files || [])); batchInput.value = ''; });
 
-      // Preview tools
       $('quadCropBtn').addEventListener('click', () => setActiveTool(state.activeTool === 'quad' ? 'none' : 'quad'));
       $('applyQuadBtn').addEventListener('click', applyPerspectiveWarp);
       $('cancelQuadBtn').addEventListener('click', () => setActiveTool('none'));
@@ -2710,8 +2848,11 @@
       });
       $('zoomInspectBtn').addEventListener('click', () => {
         state.zoomInspect = !state.zoomInspect;
+        state.panX = 0; state.panY = 0;
         previewCanvas.style.transform = state.zoomInspect ? 'scale(2)' : '';
         $('zoomInspectBtn').classList.toggle('active', state.zoomInspect);
+        compositeSplitPreview();
+        if (state.zoomInspect) showToast('उंगली से खिसकाकर ज़ूम देखें', 'info', 1600);
       });
       $('compareToggleBtn').addEventListener('click', () => {
         state.compareOn = !state.compareOn; $('compareToggleBtn').classList.toggle('active', state.compareOn); compositeSplitPreview();
@@ -2727,13 +2868,13 @@
       $('saveBtn').addEventListener('click', () => exportAndSave(true, true));
       $('shareBtn').addEventListener('click', shareCurrent);
 
-      // Sliders
       [
         ['slBrightness','valBrightness','brightness'], ['slContrast','valContrast','contrast'],
-        ['slShadows','valShadows','shadows'], ['slHighlights','valHighlights','highlights'],
-        ['slDenoise','valDenoise','denoise'], ['slSharpness','valSharpness','sharpness'],
-        ['slVibrance','valVibrance','vibrance'], ['slWarmth','valWarmth','warmth'],
-        ['slTint','valTint','tint'], ['slDehaze','valDehaze','dehaze'], ['slSmooth','valSmooth','smooth']
+        ['slClarity','valClarity','clarity'], ['slShadows','valShadows','shadows'],
+        ['slHighlights','valHighlights','highlights'], ['slDenoise','valDenoise','denoise'],
+        ['slSharpness','valSharpness','sharpness'], ['slVibrance','valVibrance','vibrance'],
+        ['slWarmth','valWarmth','warmth'], ['slTint','valTint','tint'],
+        ['slDehaze','valDehaze','dehaze'], ['slSmooth','valSmooth','smooth']
       ].forEach(([s,v,k]) => {
         $(s).addEventListener('input', () => {
           const val = Number($(s).value); state.adj[k] = val;
@@ -2760,6 +2901,13 @@
       const syncAuto = (val) => { state.autoSave = val; autoSaveQuick.checked = val; autoSaveToggle.checked = val; persistSettings(); };
       autoSaveQuick.addEventListener('change', () => syncAuto(autoSaveQuick.checked));
       autoSaveToggle.addEventListener('change', () => syncAuto(autoSaveToggle.checked));
+      multiFrameToggle.addEventListener('change', () => {
+        state.multiFrame = multiFrameToggle.checked;
+        topMultiBtn.classList.toggle('active', state.multiFrame);
+        topMultiBtn.textContent = state.multiFrame ? '✨ 3F' : '✨ 1F';
+        persistSettings();
+      });
+      liveEnhanceToggle.addEventListener('change', () => { state.liveEnhance = liveEnhanceToggle.checked; persistSettings(); applyLiveVideoFilter(); });
       soundToggle.addEventListener('change', () => { state.soundOn = soundToggle.checked; persistSettings(); });
       mirrorToggle.addEventListener('change', () => { state.mirrorFront = mirrorToggle.checked; persistSettings(); });
       screenFlashToggle.addEventListener('change', () => { state.screenFlash = screenFlashToggle.checked; persistSettings(); updateFlashUI(); });
@@ -2771,18 +2919,23 @@
 
       $('resetAllBtn').addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEY);
-        Object.assign(state, { autoSave:true, gridOn:false, levelOn:false, soundOn:true, mirrorFront:true, screenFlash:false, docBW:false, wmOn:false, wmText:'CleanCam Pro', wmPos:'br', mode:'auto', aspectMode:'3:4', maxSaveSize:1920, jpegQ:93, timerSec:0, burstCount:1, popTol:26, brushSize:28 });
+        Object.assign(state, { autoSave:true, multiFrame:true, liveEnhance:true, gridOn:false, levelOn:false, soundOn:true, mirrorFront:true, screenFlash:false, docBW:false, wmOn:false, wmText:'CleanCam Ultra', wmPos:'br', mode:'auto', aspectMode:'3:4', maxSaveSize:1920, jpegQ:94, timerSec:0, burstCount:1, popTol:26, brushSize:28 });
         Object.keys(state.adj).forEach(k => { state.adj[k] = 0; });
         syncControlsFromState(); if (state.isPreview) renderPreviewClean();
         showToast('सभी सेटिंग्स डिफ़ॉल्ट हो गईं', 'info', 1600);
       });
 
-      window.addEventListener('resize', () => { applyViewFrameAspect(); if (state.activeTool === 'quad') positionQuadHandles(); });
+      window.addEventListener('resize', () => {
+        applyViewFrameAspect();
+        updateModeIndicator(false);
+        if (state.activeTool === 'quad') positionQuadHandles();
+      });
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !state.isPreview) requestWakeLock(); });
 
       // Boot
       loadSettings();
       loadHistoryDB();
+      setTimeout(() => updateModeIndicator(false), 60);
       startCamera();
     })();
   </script>
