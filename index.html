@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Auto-Clean Camera</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+    header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 12px;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 700; color: #38bdf8; }
+    .badge {
+      font-size: 0.75rem;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #94a3b8;
+    }
+    .viewer {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 3 / 4;
+      background: #020617;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video, canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #previewCanvas { display: none; object-fit: contain; background: #000; }
+    .status-toast {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #4ade80;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      display: none;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .fallback-msg {
+      text-align: center;
+      padding: 20px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mode-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 6px 0;
+    }
+    .icon-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .shutter-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 5px solid #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      transition: transform 0.1s;
+    }
+    .shutter-btn:active { transform: scale(0.92); }
+    .action-row {
+      display: none;
+      gap: 8px;
+    }
+    .action-row button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: #16a34a; color: #fff; }
+    .btn-secondary { background: #334155; color: #fff; }
+    .btn-outline { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8 !important; }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+    }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Auto-Clean Camera</h1>
+    <span class="badge" id="modeBadge">Auto Clean</span>
+  </header>
+
+  <div class="viewer">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="previewCanvas"></canvas>
+    <div class="fallback-msg" id="fallbackMsg">
+      लाइव कैमरा शुरू नहीं हुआ।<br><br>
+      नीचे <b>"फोन कैमरा"</b> बटन दबाकर सीधे फोटो खींचें — फोटो ऑटोमेटिक साफ होकर गैलरी में सेव हो जाएगी।
+    </div>
+    <div class="status-toast" id="toast">फोटो साफ होकर गैलरी में सेव हो गई</div>
+  </div>
+
+  <div class="controls">
+    <!-- Auto-Clean Modes -->
+    <div class="modes">
+      <button class="mode-btn active" data-mode="auto">Auto Clean</button>
+      <button class="mode-btn" data-mode="sharp">Ultra Sharp</button>
+      <button class="mode-btn" data-mode="doc">Document</button>
+    </div>
+
+    <!-- Auto Save Switch -->
+    <label class="toggle-row">
+      <span>फोटो खींचते ही गैलरी में ऑटो-सेव करें</span>
+      <input type="checkbox" id="autoSaveToggle" checked />
+    </label>
+
+    <!-- Live Camera Buttons -->
+    <div class="shutter-row" id="liveControls">
+      <button class="icon-btn" id="switchBtn">कैमरा बदलें</button>
+      <button class="shutter-btn" id="captureBtn" title="फोटो खींचें"></button>
+      <button class="icon-btn" id="nativeCamBtn">फोन कैमरा</button>
+      <input type="file" id="nativeInput" accept="image/*" capture="environment" />
+    </div>
+
+    <!-- After Capture Preview Buttons -->
+    <div class="action-row" id="previewControls">
+      <button class="btn-secondary" id="retakeBtn">नया फोटो</button>
+      <button class="btn-outline" id="compareBtn">असली देखें</button>
+      <button class="btn-primary" id="saveAgainBtn">सेव / शेयर</button>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const ctx = previewCanvas.getContext('2d', { willReadFrequently: true });
+    const toast = document.getElementById('toast');
+    const fallbackMsg = document.getElementById('fallbackMsg');
+    const liveControls = document.getElementById('liveControls');
+    const previewControls = document.getElementById('previewControls');
+    const autoSaveToggle = document.getElementById('autoSaveToggle');
+    const modeBadge = document.getElementById('modeBadge');
+    const nativeInput = document.getElementById('nativeInput');
+
+    let currentStream = null;
+    let facingMode = 'environment';
+    let currentMode = 'auto';
+    let originalImageData = null;
+    let cleanedImageData = null;
+    let showingOriginal = false;
+    let lastSavedBlob = null;
+    let lastFileName = 'CleanCam.jpg';
+
+    // Show status notification
+    function showToast(msg, duration = 2600) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => { toast.style.display = 'none'; }, duration);
+    }
+
+    // Start Live Camera (works on HTTPS / localhost)
+    async function startCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+      }
+      try {
+        currentStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+        video.srcObject = currentStream;
+        video.style.display = 'block';
+        fallbackMsg.style.display = 'none';
+      } catch (err) {
+        video.style.display = 'none';
+        fallbackMsg.style.display = 'block';
+      }
+    }
+
+    // Mode Selection
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        modeBadge.textContent = btn.textContent;
+      });
+    });
+
+    // Switch Front/Back Camera
+    document.getElementById('switchBtn').addEventListener('click', () => {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+
+    // Trigger Native Phone Camera (works offline too)
+    document.getElementById('nativeCamBtn').addEventListener('click', () => {
+      nativeInput.click();
+    });
+
+    nativeInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        processSourceImage(img, img.naturalWidth, img.naturalHeight);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+      nativeInput.value = '';
+    });
+
+    // Capture from Live Video
+    document.getElementById('captureBtn').addEventListener('click', () => {
+      if (!video.videoWidth) {
+        nativeInput.click();
+        return;
+      }
+      processSourceImage(video, video.videoWidth, video.videoHeight);
+    });
+
+    // Core Pipeline: Draw -> Auto Clean -> Preview -> Auto Save
+    function processSourceImage(source, srcW, srcH) {
+      const MAX_DIM = 1920;
+      let w = srcW, h = srcH;
+      if (w > MAX_DIM || h > MAX_DIM) {
+        const scale = MAX_DIM / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+
+      previewCanvas.width = w;
+      previewCanvas.height = h;
+      ctx.drawImage(source, 0, 0, w, h);
+
+      originalImageData = ctx.getImageData(0, 0, w, h);
+      cleanedImageData = autoCleanImage(originalImageData, currentMode);
+      ctx.putImageData(cleanedImageData, 0, 0);
+
+      showingOriginal = false;
+      document.getElementById('compareBtn').textContent = 'असली देखें';
+      video.style.display = 'none';
+      fallbackMsg.style.display = 'none';
+      previewCanvas.style.display = 'block';
+      liveControls.style.display = 'none';
+      previewControls.style.display = 'flex';
+
+      saveCanvasToGallery(autoSaveToggle.checked);
+    }
+
+    // Automatic Photo Cleaning Algorithm (Auto-Levels + Clarity + Sharpen)
+    function autoCleanImage(imgData, mode) {
+      const { width, height, data } = imgData;
+      const len = data.length;
+      const out = new Uint8ClampedArray(len);
+
+      // Step 1: Build luminance histogram (2nd to 98th percentile for auto contrast)
+      const hist = new Uint32Array(256);
+      for (let i = 0; i < len; i += 16) {
+        const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        hist[lum]++;
+      }
+      const totalSamples = hist.reduce((a, b) => a + b, 0);
+      let low = 0, high = 255, acc = 0;
+      for (let i = 0; i < 256; i++) {
+        acc += hist[i];
+        if (acc >= totalSamples * 0.02) { low = i; break; }
+      }
+      acc = 0;
+      for (let i = 255; i >= 0; i--) {
+        acc += hist[i];
+        if (acc >= totalSamples * 0.02) { high = i; break; }
+      }
+      const range = Math.max(high - low, 25);
+
+      const contrastBlend = mode === 'doc' ? 0.92 : 0.65;
+      const satBoost = mode === 'doc' ? 0.85 : (mode === 'sharp' ? 1.15 : 1.10);
+      const gamma = mode === 'doc' ? 0.85 : 0.93; // Lighten dark shadows slightly
+
+      // Step 2: Apply Auto-Levels, Gamma Lift, and Color Clarity
+      for (let i = 0; i < len; i += 4) {
+        let r = data[i], g = data[i + 1], b = data[i + 2];
+
+        // Auto-contrast stretch
+        const nr = Math.min(255, Math.max(0, ((r - low) / range) * 255));
+        const ng = Math.min(255, Math.max(0, ((g - low) / range) * 255));
+        const nb = Math.min(255, Math.max(0, ((b - low) / range) * 255));
+
+        r = r * (1 - contrastBlend) + nr * contrastBlend;
+        g = g * (1 - contrastBlend) + ng * contrastBlend;
+        b = b * (1 - contrastBlend) + nb * contrastBlend;
+
+        // Gentle brightness lift
+        r = 255 * Math.pow(r / 255, gamma);
+        g = 255 * Math.pow(g / 255, gamma);
+        b = 255 * Math.pow(b / 255, gamma);
+
+        // Saturation / clarity adjustment
+        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+        out[i]     = gray + (r - gray) * satBoost;
+        out[i + 1] = gray + (g - gray) * satBoost;
+        out[i + 2] = gray + (b - gray) * satBoost;
+        out[i + 3] = 255;
+      }
+
+      // Step 3: 3x3 Unsharp Sharpening Filter
+      const sharpStrength = mode === 'sharp' ? 0.65 : (mode === 'doc' ? 0.75 : 0.35);
+      const sharpened = new Uint8ClampedArray(out);
+      const centerWeight = 1 + 4 * sharpStrength;
+
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = (y * width + x) * 4;
+          const up = idx - width * 4;
+          const down = idx + width * 4;
+          const left = idx - 4;
+          const right = idx + 4;
+
+          for (let c = 0; c < 3; c++) {
+            sharpened[idx + c] =
+              out[idx + c] * centerWeight -
+              (out[up + c] + out[down + c] + out[left + c] + out[right + c]) * sharpStrength;
+          }
+        }
+      }
+
+      return new ImageData(sharpened, width, height);
+    }
+
+    // Export JPEG and Save directly to Phone Downloads / Gallery
+    function saveCanvasToGallery(autoTrigger) {
+      const now = new Date();
+      const stamp = now.toISOString().replace(/[-:T.]/g, '').slice(0, 14);
+      lastFileName = `CleanCam_${stamp}.jpg`;
+
+      previewCanvas.toBlob((blob) => {
+        if (!blob) return;
+        lastSavedBlob = blob;
+
+        if (autoTrigger) {
+          triggerDownload(blob, lastFileName);
+          showToast('फोटो साफ होकर गैलरी में सेव हो गई');
+        } else {
+          showToast('फोटो साफ हो गई — सेव बटन दबाएं');
+        }
+      }, 'image/jpeg', 0.94);
+    }
+
+    function triggerDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    // Compare Before / After
+    document.getElementById('compareBtn').addEventListener('click', () => {
+      if (!originalImageData || !cleanedImageData) return;
+      showingOriginal = !showingOriginal;
+      ctx.putImageData(showingOriginal ? originalImageData : cleanedImageData, 0, 0);
+      document.getElementById('compareBtn').textContent = showingOriginal ? 'साफ देखें' : 'असली देखें';
+    });
+
+    // Retake Photo
+    document.getElementById('retakeBtn').addEventListener('click', () => {
+      previewCanvas.style.display = 'none';
+      previewControls.style.display = 'none';
+      liveControls.style.display = 'flex';
+      if (currentStream) {
+        video.style.display = 'block';
+      } else {
+        fallbackMsg.style.display = 'block';
+      }
+    });
+
+    // Manual Save or Native Android Share
+    document.getElementById('saveAgainBtn').addEventListener('click', async () => {
+      if (!lastSavedBlob) return;
+      const file = new File([lastSavedBlob], lastFileName, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Auto-Clean Photo' });
+          return;
+        } catch (_) {}
+      }
+      triggerDownload(lastSavedBlob, lastFileName);
+      showToast('गैलरी में दोबारा सेव कर दिया गया');
+    });
+
+    startCamera();
+  </script>
+</body>
+</html>
